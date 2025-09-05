@@ -11,25 +11,38 @@ import {
 } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { useAuth } from '@/hooks/use-auth';
 import Link from 'next/link';
 import { useState, type FormEvent } from 'react';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { useI18n } from '@/hooks/use-i18n';
+import { signInWithEmailAndPassword } from 'firebase/auth';
+import { auth } from '@/lib/firebase';
+import { useToast } from '@/hooks/use-toast';
+import { useRouter } from 'next/navigation';
 
 export default function LoginPage() {
-  const { login } = useAuth();
   const [email, setEmail] = useState('tourist@example.com');
+  const [password, setPassword] = useState('password');
   const [role, setRole] = useState<'tourist' | 'provider'>('tourist');
   const { t } = useI18n();
+  const { toast } = useToast();
+  const router = useRouter();
 
-  const handleSubmit = (event: FormEvent) => {
+  const handleSubmit = async (event: FormEvent) => {
     event.preventDefault();
-    if (email) {
-      login({
-        name: role === 'tourist' ? 'John Doe' : 'Ocean Surf School',
-        email,
-        type: role,
+    try {
+      await signInWithEmailAndPassword(auth, email, password);
+      toast({
+        title: t('login.successTitle'),
+        description: t('login.successDescription'),
+      });
+      router.push('/');
+    } catch (error: any) {
+      console.error("Login failed:", error);
+      toast({
+        variant: 'destructive',
+        title: t('login.errorTitle'),
+        description: error.message,
       });
     }
   };
@@ -54,6 +67,16 @@ export default function LoginPage() {
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
+              />
+            </div>
+             <div className="grid gap-2">
+              <Label htmlFor="password">{t('login.passwordLabel')}</Label>
+              <Input
+                id="password"
+                type="password"
+                required
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
               />
             </div>
             <div className="grid gap-2">

@@ -1,18 +1,26 @@
+import type { GeoPoint } from "firebase/firestore";
+
 export type LocalizedString = {
   en: string;
   es: string;
 }
 
-export type Activity = {
+export type Experience = {
   id: string;
-  title: LocalizedString;
-  shortDescription: LocalizedString;
-  longDescription: LocalizedString;
-  image: string;
-  imageHint: string;
-  location: string;
-  price: number;
-  schedule: LocalizedString;
-  provider: string;
-  category: string;
+  nombre: LocalizedString;
+  descripcion: LocalizedString;
+  imagenes: string[];
+  imageHints: string[];
+  categoria: string[];
+  ubicacion: GeoPoint;
+  calificacion_promedio: number;
+  providerId: string;
+  providerName: string;
 };
+
+export type User = {
+  uid: string;
+  email: string;
+  name: string;
+  type: 'tourist' | 'provider';
+}

@@ -1,7 +1,10 @@
 'use server';
 
 import { personalizedActivityRecommendations } from '@/ai/flows/personalized-activity-recommendations';
-import { activities } from './data';
+import { db } from '@/lib/firebase';
+import { collection, getDocs } from 'firebase/firestore';
+import type { Experience } from './types';
+
 
 export async function getRecommendations(formData: FormData) {
   try {
@@ -14,10 +17,16 @@ export async function getRecommendations(formData: FormData) {
     // For the demo, past behavior is hardcoded. In a real app, this would come from user data.
     const pastBehavior = 'User has previously enjoyed beach activities and cultural tours.';
 
-    const availableActivities = activities
+    const querySnapshot = await getDocs(collection(db, 'experiences'));
+    const activitiesData = querySnapshot.docs.map(doc => ({
+      id: doc.id,
+      ...doc.data()
+    } as Experience));
+    
+    const availableActivities = activitiesData
       .map(
         (act) =>
-          `Title: ${act.title}, Category: ${act.category}, Description: ${act.shortDescription}`
+          `Title: ${act.nombre.en}, Category: ${act.categoria.join(', ')}, Description: ${act.descripcion.en}`
       )
       .join('\n');
 

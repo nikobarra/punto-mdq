@@ -25,14 +25,28 @@ const translations: { [key in Language]: Translations } = {
     },
     login: {
       title: "Login",
-      description: "Enter your email below to login to your account. For this demo, no password is required.",
+      description: "Use a mock account to sign in.",
       emailLabel: "Email",
+      passwordLabel: "Password",
       roleLabel: "Role",
       touristRole: "Tourist",
       providerRole: "Provider",
       signInButton: "Sign in",
       signupPrompt: "Don't have an account?",
       signupLink: "Sign up",
+      successTitle: "Login Successful",
+      successDescription: "Welcome back!",
+      errorTitle: "Login Failed",
+    },
+    signup: {
+      title: "Sign Up",
+      description: "Create your account to discover amazing experiences.",
+      nameLabel: "Name",
+      createButton: "Create account",
+      loginPrompt: "Already have an account?",
+      successTitle: "Account Created",
+      successDescription: "You can now log in.",
+      errorTitle: "Signup Failed",
     },
     activityCard: {
       showDetails: "Show Details",
@@ -44,6 +58,10 @@ const translations: { [key in Language]: Translations } = {
       culture: "Culture",
       nature: "Nature",
       food: "Food",
+    },
+    userNav: {
+        profile: "Profile",
+        logout: "Log out",
     }
   },
   es: {
@@ -62,14 +80,28 @@ const translations: { [key in Language]: Translations } = {
     },
     login: {
       title: "Iniciar Sesión",
-      description: "Ingresa tu correo electrónico a continuación para iniciar sesión en tu cuenta. Para esta demostración, no se requiere contraseña.",
+      description: "Usa una cuenta de prueba para iniciar sesión.",
       emailLabel: "Correo Electrónico",
+      passwordLabel: "Contraseña",
       roleLabel: "Rol",
       touristRole: "Turista",
       providerRole: "Proveedor",
       signInButton: "Iniciar sesión",
       signupPrompt: "¿No tienes una cuenta?",
       signupLink: "Regístrate",
+      successTitle: "Inicio de Sesión Exitoso",
+      successDescription: "¡Bienvenido de nuevo!",
+      errorTitle: "Error al Iniciar Sesión",
+    },
+    signup: {
+      title: "Registrarse",
+      description: "Crea tu cuenta para descubrir experiencias increíbles.",
+      nameLabel: "Nombre",
+      createButton: "Crear cuenta",
+      loginPrompt: "¿Ya tienes una cuenta?",
+      successTitle: "Cuenta Creada",
+      successDescription: "Ahora puedes iniciar sesión.",
+      errorTitle: "Error al Registrarse",
     },
     activityCard: {
       showDetails: "Mostrar Detalles",
@@ -81,6 +113,10 @@ const translations: { [key in Language]: Translations } = {
       culture: "Cultura",
       nature: "Naturaleza",
       food: "Comida",
+    },
+    userNav: {
+        profile: "Perfil",
+        logout: "Cerrar sesión",
     }
   }
 };

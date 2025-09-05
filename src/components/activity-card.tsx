@@ -1,6 +1,6 @@
 'use client';
 import Image from 'next/image';
-import type { Activity } from '@/lib/types';
+import type { Experience } from '@/lib/types';
 import {
   Card,
   CardContent,
@@ -19,37 +19,54 @@ import { Clock, MapPin, DollarSign } from 'lucide-react';
 import { useI18n } from '@/hooks/use-i18n';
 
 interface ActivityCardProps {
-  activity: Activity;
+  activity: Experience;
 }
 
 export default function ActivityCard({ activity }: ActivityCardProps) {
   const { t, language } = useI18n();
 
   const getLocalized = (obj: any, key: string) => {
-    return obj[key][language] || obj[key]['en'];
+    return obj[key]?.[language] || obj[key]?.['en'] || 'N/A';
   }
+  
+  const tempActivity = {
+      id: activity.id,
+      title: getLocalized(activity, 'nombre'),
+      longDescription: getLocalized(activity, 'descripcion'),
+      image: activity.imagenes[0],
+      imageHint: activity.imageHints[0],
+      location: `${activity.ubicacion.latitude.toFixed(4)}, ${activity.ubicacion.longitude.toFixed(4)}`,
+      price: (activity as any).price || 0,
+      schedule: (activity as any).schedule?.[language] || "Varies",
+      provider: activity.providerName,
+      category: activity.categoria[0],
+  }
+  
+  // A temporary mapping for short description until it's formally added
+  const shortDescription = tempActivity.longDescription.substring(0, 100) + '...';
+
 
   return (
     <Card className="overflow-hidden transition-all hover:shadow-lg hover:-translate-y-1 duration-300 ease-in-out">
       <Accordion type="single" collapsible>
-        <AccordionItem value={activity.id} className="border-b-0">
+        <AccordionItem value={tempActivity.id} className="border-b-0">
           <CardHeader className="p-0">
             <div className="relative">
               <Image
-                src={activity.image}
-                alt={getLocalized(activity, 'title')}
+                src={tempActivity.image}
+                alt={tempActivity.title}
                 width={600}
                 height={400}
-                data-ai-hint={activity.imageHint}
+                data-ai-hint={tempActivity.imageHint}
                 className="w-full h-48 object-cover"
               />
               <Badge className="absolute top-2 left-2 bg-primary/80 backdrop-blur-sm">
-                {t(`categories.${activity.category.toLowerCase()}`)}
+                {t(`categories.${tempActivity.category.toLowerCase()}`)}
               </Badge>
             </div>
             <div className="p-4">
-              <CardTitle className="font-headline text-xl mb-1">{getLocalized(activity, 'title')}</CardTitle>
-              <CardDescription>{getLocalized(activity, 'shortDescription')}</CardDescription>
+              <CardTitle className="font-headline text-xl mb-1">{tempActivity.title}</CardTitle>
+              <CardDescription>{shortDescription}</CardDescription>
             </div>
           </CardHeader>
           <AccordionTrigger className="px-4 py-2 text-sm text-primary hover:no-underline">
@@ -57,22 +74,22 @@ export default function ActivityCard({ activity }: ActivityCardProps) {
           </AccordionTrigger>
           <AccordionContent>
             <CardContent className="p-4 pt-0">
-              <p className="mb-4 text-muted-foreground">{getLocalized(activity, 'longDescription')}</p>
+              <p className="mb-4 text-muted-foreground">{tempActivity.longDescription}</p>
               <div className="space-y-2 text-sm">
                 <div className="flex items-center">
                   <MapPin className="h-4 w-4 mr-2 text-primary" />
-                  <span>{activity.location}</span>
+                  <span>{tempActivity.location}</span>
                 </div>
                 <div className="flex items-center">
                   <Clock className="h-4 w-4 mr-2 text-primary" />
-                  <span>{getLocalized(activity, 'schedule')}</span>
+                  <span>{tempActivity.schedule}</span>
                 </div>
                 <div className="flex items-center">
                   <DollarSign className="h-4 w-4 mr-2 text-primary" />
-                  <span>{activity.price.toFixed(2)} USD {t('activityCard.perPerson')}</span>
+                  <span>{tempActivity.price.toFixed(2)} USD {t('activityCard.perPerson')}</span>
                 </div>
               </div>
-              <p className="text-xs text-muted-foreground mt-4">{t('activityCard.providedBy')}: {activity.provider}</p>
+              <p className="text-xs text-muted-foreground mt-4">{t('activityCard.providedBy')}: {tempActivity.provider}</p>
             </CardContent>
           </AccordionContent>
         </AccordionItem>

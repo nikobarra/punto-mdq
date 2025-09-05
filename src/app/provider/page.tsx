@@ -4,10 +4,12 @@ import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import AddExperienceForm from '@/components/provider/add-experience-form';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { useI18n } from '@/hooks/use-i18n';
 
 export default function ProviderPage() {
   const { isAuthenticated, user, isLoading } = useAuth();
   const router = useRouter();
+  const { t } = useI18n();
 
   useEffect(() => {
     if (!isLoading && (!isAuthenticated || user?.type !== 'provider')) {
@@ -26,16 +28,16 @@ export default function ProviderPage() {
   return (
     <div className="container mx-auto px-4 py-8">
       <h1 className="font-headline text-3xl md:text-4xl font-bold mb-2">
-        Provider Dashboard
+        {t('providerPage.title')}
       </h1>
       <p className="text-muted-foreground mb-8">
-        Welcome, {user.name}. Manage your experiences here.
+        {t('providerPage.welcome')}, {user.name}. {t('providerPage.managePrompt')}
       </p>
 
       <Card>
         <CardHeader>
-          <CardTitle>Add a New Experience</CardTitle>
-          <CardDescription>Fill out the form below to list a new activity on the marketplace.</CardDescription>
+          <CardTitle>{t('providerPage.addExperienceTitle')}</CardTitle>
+          <CardDescription>{t('providerPage.addExperienceDescription')}</CardDescription>
         </CardHeader>
         <CardContent>
           <AddExperienceForm />

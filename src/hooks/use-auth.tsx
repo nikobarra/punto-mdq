@@ -2,17 +2,16 @@
 
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 import { useRouter } from 'next/navigation';
+import { getAuth, onAuthStateChanged, signOut, User as FirebaseUser } from 'firebase/auth';
+import { doc, getDoc } from 'firebase/firestore';
+import { auth, db } from '@/lib/firebase';
+import type { User } from '@/lib/types';
 
-type User = {
-  name: string;
-  email: string;
-  type: 'tourist' | 'provider';
-};
 
 type AuthContextType = {
   user: User | null;
+  firebaseUser: FirebaseUser | null;
   isAuthenticated: boolean;
-  login: (user: User) => void;
   logout: () => void;
   isLoading: boolean;
 };
@@ -21,38 +20,44 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
+  const [firebaseUser, setFirebaseUser] = useState<FirebaseUser | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const router = useRouter();
 
   useEffect(() => {
-    try {
-      const storedUser = localStorage.getItem('user');
-      if (storedUser) {
-        setUser(JSON.parse(storedUser));
+    const unsubscribe = onAuthStateChanged(auth, async (fbUser) => {
+      setFirebaseUser(fbUser);
+      if (fbUser) {
+        // Fetch user profile from Firestore
+        const userDocRef = doc(db, 'users', fbUser.uid);
+        const userDoc = await getDoc(userDocRef);
+        if (userDoc.exists()) {
+          setUser({ uid: fbUser.uid, ...userDoc.data() } as User);
+        } else {
+          // Handle case where user exists in Auth but not in Firestore
+          // For this MVP, we'll just clear the client-side user
+           setUser(null);
+        }
+      } else {
+        setUser(null);
       }
-    } catch (error) {
-      console.error("Failed to parse user from localStorage", error);
-    } finally {
       setIsLoading(false);
-    }
+    });
+
+    return () => unsubscribe();
   }, []);
 
-  const login = (userData: User) => {
-    localStorage.setItem('user', JSON.stringify(userData));
-    setUser(userData);
-    router.push('/');
-  };
-
   const logout = () => {
-    localStorage.removeItem('user');
-    setUser(null);
-    router.push('/');
+    signOut(auth).then(() => {
+      setUser(null);
+      router.push('/');
+    });
   };
 
   const value = {
     user,
-    isAuthenticated: !!user,
-    login,
+    firebaseUser,
+    isAuthenticated: !!firebaseUser && !!user,
     logout,
     isLoading,
   };

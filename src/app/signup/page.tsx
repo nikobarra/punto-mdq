@@ -11,19 +11,53 @@ import {
 } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { useAuth } from '@/hooks/use-auth';
 import Link from 'next/link';
 import { useState, type FormEvent } from 'react';
+import { createUserWithEmailAndPassword } from 'firebase/auth';
+import { doc, setDoc } from 'firebase/firestore';
+import { auth, db } from '@/lib/firebase';
+import { useToast } from '@/hooks/use-toast';
+import { useRouter } from 'next/navigation';
+import { useI18n } from '@/hooks/use-i18n';
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 
 export default function SignupPage() {
-  const { login } = useAuth();
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [role, setRole] = useState<'tourist' | 'provider'>('tourist');
+  const { toast } = useToast();
+  const router = useRouter();
+  const { t } = useI18n();
 
-  const handleSubmit = (event: FormEvent) => {
+
+  const handleSubmit = async (event: FormEvent) => {
     event.preventDefault();
-    if (name && email) {
-      login({ name, email, type: 'tourist' });
+    try {
+      // 1. Create user in Firebase Auth
+      const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+      const user = userCredential.user;
+
+      // 2. Create user document in Firestore
+      await setDoc(doc(db, 'users', user.uid), {
+        name: name,
+        email: email,
+        type: role,
+      });
+      
+      toast({
+        title: t('signup.successTitle'),
+        description: t('signup.successDescription'),
+      });
+      router.push('/');
+
+    } catch (error: any) {
+      console.error("Signup failed: ", error);
+      toast({
+        variant: 'destructive',
+        title: t('signup.errorTitle'),
+        description: error.message,
+      });
     }
   };
 
@@ -31,15 +65,15 @@ export default function SignupPage() {
     <div className="flex min-h-[calc(100vh-4rem)] items-center justify-center p-4">
       <Card className="w-full max-w-sm">
         <CardHeader>
-          <CardTitle className="text-2xl font-headline">Sign Up</CardTitle>
+          <CardTitle className="text-2xl font-headline">{t('signup.title')}</CardTitle>
           <CardDescription>
-            Create your account to discover amazing experiences. For this demo, no password is required.
+           {t('signup.description')}
           </CardDescription>
         </CardHeader>
         <form onSubmit={handleSubmit}>
           <CardContent className="grid gap-4">
             <div className="grid gap-2">
-              <Label htmlFor="name">Name</Label>
+              <Label htmlFor="name">{t('signup.nameLabel')}</Label>
               <Input
                 id="name"
                 type="text"
@@ -50,7 +84,7 @@ export default function SignupPage() {
               />
             </div>
             <div className="grid gap-2">
-              <Label htmlFor="email">Email</Label>
+              <Label htmlFor="email">{t('login.emailLabel')}</Label>
               <Input
                 id="email"
                 type="email"
@@ -60,15 +94,38 @@ export default function SignupPage() {
                 onChange={(e) => setEmail(e.target.value)}
               />
             </div>
+             <div className="grid gap-2">
+              <Label htmlFor="password">{t('login.passwordLabel')}</Label>
+              <Input
+                id="password"
+                type="password"
+                required
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+              />
+            </div>
+             <div className="grid gap-2">
+              <Label>{t('login.roleLabel')}</Label>
+               <RadioGroup defaultValue="tourist" value={role} onValueChange={(value: 'tourist' | 'provider') => setRole(value)}>
+                <div className="flex items-center space-x-2">
+                  <RadioGroupItem value="tourist" id="tourist" />
+                  <Label htmlFor="tourist">{t('login.touristRole')}</Label>
+                </div>
+                <div className="flex items-center space-x-2">
+                  <RadioGroupItem value="provider" id="provider" />
+                  <Label htmlFor="provider">{t('login.providerRole')}</Label>
+                </div>
+              </RadioGroup>
+            </div>
           </CardContent>
           <CardFooter className="flex flex-col gap-4">
             <Button className="w-full" type="submit">
-              Create account
+              {t('signup.createButton')}
             </Button>
             <div className="text-sm text-muted-foreground">
-              Already have an account?{' '}
+              {t('signup.loginPrompt')}{' '}
               <Link href="/login" className="underline hover:text-primary">
-                Login
+                {t('login.title')}
               </Link>
             </div>
           </CardFooter>
