@@ -27,6 +27,7 @@ export type User = {
   fullName?: string;
   street?: string;
   streetNumber?: string;
+  department?: string;
   city?: string;
   province?: string;
   postalCode?: string;

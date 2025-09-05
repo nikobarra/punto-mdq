@@ -39,6 +39,7 @@ const profileFormSchema = z.object({
   fullName: z.string().min(2, 'Full name must be at least 2 characters.').optional(),
   street: z.string().optional(),
   streetNumber: z.string().optional(),
+  department: z.string().optional(),
   city: z.string().optional(),
   province: z.string().optional(),
   postalCode: z.string().optional(),
@@ -67,6 +68,7 @@ export default function ProfilePage() {
       fullName: '',
       street: '',
       streetNumber: '',
+      department: '',
       city: '',
       province: '',
       postalCode: '',
@@ -92,6 +94,7 @@ export default function ProfilePage() {
           fullName: user.fullName || user.name || '',
           street: user.street || '',
           streetNumber: user.streetNumber || '',
+          department: user.department || '',
           city: user.city || '',
           province: user.province || '',
           postalCode: user.postalCode || '',
@@ -177,6 +180,7 @@ export default function ProfilePage() {
         fullName: data.fullName,
         street: data.street,
         streetNumber: data.streetNumber,
+        department: data.department,
         city: data.city,
         province: data.province,
         postalCode: data.postalCode,
@@ -225,7 +229,7 @@ export default function ProfilePage() {
 
   return (
     <div className="container mx-auto px-4 py-8">
-      <Card className="max-w-2xl mx-auto">
+      <Card className="max-w-3xl mx-auto">
         <CardHeader>
           <CardTitle className="font-headline text-3xl">{t('profile.title')}</CardTitle>
           <CardDescription>{t('profile.description')}</CardDescription>
@@ -276,7 +280,7 @@ export default function ProfilePage() {
                   </FormItem>
                 )}
               />
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+              <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
                   <FormField
                     control={form.control}
                     name="street"
@@ -298,6 +302,19 @@ export default function ProfilePage() {
                         <FormLabel>{t('profile.streetNumberLabel')}</FormLabel>
                         <FormControl>
                           <Input placeholder={t('profile.streetNumberPlaceholder')} {...field} value={field.value ?? ''} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                   <FormField
+                    control={form.control}
+                    name="department"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>{t('profile.departmentLabel')}</FormLabel>
+                        <FormControl>
+                          <Input placeholder={t('profile.departmentPlaceholder')} {...field} value={field.value ?? ''} />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
@@ -393,7 +410,7 @@ export default function ProfilePage() {
                     render={({ field }) => (
                     <FormItem>
                         <FormLabel>{t('profile.maritalStatusLabel')}</FormLabel>
-                        <Select onValueChange={field.onChange} defaultValue={field.value}>
+                        <Select onValueChange={field.onChange} value={field.value || ''}>
                           <FormControl>
                             <SelectTrigger>
                             <SelectValue placeholder={t('profile.maritalStatusPlaceholder')} />
