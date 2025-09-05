@@ -62,7 +62,26 @@ const translations: { [key in Language]: Translations } = {
     userNav: {
         profile: "Profile",
         logout: "Log out",
-    }
+    },
+    providerPage: {
+        title: "Provider Dashboard",
+        welcome: "Welcome",
+        managePrompt: "Here you can manage your experiences.",
+        addExperienceTitle: "Add New Experience",
+        addExperienceDescription: "Fill out the form below to add a new activity to the marketplace.",
+        loading: "Loading and verifying access...",
+    },
+    recommendationEngine: {
+        cantDecide: "Can't Decide?",
+        description: "Let our AI guide help you find the perfect experience. Tell us what you're looking for!",
+        button: "Find Activities for Me",
+        dialogTitle: "Personalized Recommendations",
+        dialogDescription: "Describe your interests, mood, or anything that comes to mind. For example: \"I want a relaxing day with beautiful views\" or \"Something adventurous for a family with kids\".",
+        placeholder: "e.g., I'm looking for a fun activity for a couple who loves food and history...",
+        alertTitle: "Our Suggestions For You!",
+        generating: "Generating...",
+        getRecommendations: "Get Recommendations",
+    },
   },
   es: {
     header: {
@@ -117,7 +136,26 @@ const translations: { [key in Language]: Translations } = {
     userNav: {
         profile: "Perfil",
         logout: "Cerrar sesión",
-    }
+    },
+    providerPage: {
+        title: "Panel de Proveedor",
+        welcome: "Bienvenido",
+        managePrompt: "Aquí puedes gestionar tus experiencias.",
+        addExperienceTitle: "Añadir Nueva Experiencia",
+        addExperienceDescription: "Completa el siguiente formulario para añadir una nueva actividad al mercado.",
+        loading: "Cargando y verificando acceso...",
+    },
+    recommendationEngine: {
+        cantDecide: "¿No puedes decidir?",
+        description: "¡Deja que nuestro guía de IA te ayude a encontrar la experiencia perfecta. Dinos qué estás buscando!",
+        button: "Encuentra Actividades para Mí",
+        dialogTitle: "Recomendaciones Personalizadas",
+        dialogDescription: "Describe tus intereses, estado de ánimo o cualquier cosa que se te ocurra. Por ejemplo: \"Quiero un día relajante con vistas hermosas\" o \"Algo aventurero para una familia con niños\".",
+        placeholder: "p. ej., Busco una actividad divertida para una pareja amante de la comida y la historia...",
+        alertTitle: "¡Nuestras Sugerencias Para Ti!",
+        generating: "Generando...",
+        getRecommendations: "Obtener Recomendaciones",
+    },
   }
 };
 

@@ -16,12 +16,14 @@ import { getRecommendations } from '@/lib/actions';
 import { Wand2, Loader2 } from 'lucide-react';
 import { Alert, AlertDescription, AlertTitle } from './ui/alert';
 import { useToast } from '@/hooks/use-toast';
+import { useI18n } from '@/hooks/use-i18n';
 
 export function RecommendationEngine() {
   const [isPending, startTransition] = useTransition();
   const [recommendations, setRecommendations] = useState('');
   const [open, setOpen] = useState(false);
   const { toast } = useToast();
+  const { t } = useI18n();
 
   const handleSubmit = (formData: FormData) => {
     startTransition(async () => {
@@ -42,30 +44,30 @@ export function RecommendationEngine() {
     <section className="bg-card py-12 my-16 rounded-lg shadow-sm border">
       <div className="container mx-auto text-center">
         <Wand2 className="mx-auto h-12 w-12 text-primary" />
-        <h2 className="font-headline text-3xl font-bold mt-4">Can't Decide?</h2>
+        <h2 className="font-headline text-3xl font-bold mt-4">{t('recommendationEngine.cantDecide')}</h2>
         <p className="mt-2 text-muted-foreground max-w-xl mx-auto">
-          Let our AI guide help you find the perfect experience. Tell us what you're looking for!
+          {t('recommendationEngine.description')}
         </p>
         <Dialog open={open} onOpenChange={setOpen}>
           <DialogTrigger asChild>
             <Button size="lg" className="mt-6">
               <Wand2 className="mr-2 h-5 w-5" />
-              Find Activities for Me
+              {t('recommendationEngine.button')}
             </Button>
           </DialogTrigger>
           <DialogContent className="sm:max-w-[425px]">
             <form action={handleSubmit}>
               <DialogHeader>
-                <DialogTitle>Personalized Recommendations</DialogTitle>
+                <DialogTitle>{t('recommendationEngine.dialogTitle')}</DialogTitle>
                 <DialogDescription>
-                  Describe your interests, mood, or anything that comes to mind. For example: "I want a relaxing day with beautiful views" or "Something adventurous for a family with kids".
+                  {t('recommendationEngine.dialogDescription')}
                 </DialogDescription>
               </DialogHeader>
               <div className="grid gap-4 py-4">
                 <Textarea
                   id="preferences"
                   name="preferences"
-                  placeholder="e.g., I'm looking for a fun activity for a couple who loves food and history..."
+                  placeholder={t('recommendationEngine.placeholder')}
                   className="min-h-[100px]"
                   required
                 />
@@ -73,7 +75,7 @@ export function RecommendationEngine() {
               {recommendations && (
                 <Alert>
                   <Wand2 className="h-4 w-4" />
-                  <AlertTitle>Our Suggestions For You!</AlertTitle>
+                  <AlertTitle>{t('recommendationEngine.alertTitle')}</AlertTitle>
                   <AlertDescription className="whitespace-pre-wrap font-sans">
                     {recommendations}
                   </AlertDescription>
@@ -84,10 +86,10 @@ export function RecommendationEngine() {
                   {isPending ? (
                     <>
                       <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                      Generating...
+                      {t('recommendationEngine.generating')}
                     </>
                   ) : (
-                    'Get Recommendations'
+                    t('recommendationEngine.getRecommendations')
                   )}
                 </Button>
               </DialogFooter>

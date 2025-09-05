@@ -20,7 +20,7 @@ export default function ProviderPage() {
   if (isLoading || !isAuthenticated || user?.type !== 'provider') {
     return (
       <div className="flex items-center justify-center min-h-[calc(100vh-4rem)]">
-        <p>Loading and verifying access...</p>
+        <p>{t('providerPage.loading')}</p>
       </div>
     );
   }
