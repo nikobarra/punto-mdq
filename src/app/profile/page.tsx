@@ -3,7 +3,6 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
-import Image from 'next/image';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -34,6 +33,7 @@ import { useEffect, useState, useRef } from 'react';
 import { getDownloadURL, ref, uploadBytes } from 'firebase/storage';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import { User as UserIcon } from 'lucide-react';
+import type { User } from '@/lib/types';
 
 
 const profileFormSchema = z.object({
@@ -42,12 +42,13 @@ const profileFormSchema = z.object({
   age: z.coerce.number().int().positive('Age must be a positive number.').optional().or(z.literal('')),
   maritalStatus: z.enum(['single', 'married', 'other', '']).optional(),
   preferences: z.string().optional(),
+  photoURL: z.string().url().optional(),
 });
 
 type ProfileFormValues = z.infer<typeof profileFormSchema>;
 
 export default function ProfilePage() {
-  const { user, isLoading, isAuthenticated, firebaseUser, setUser } = useAuth();
+  const { user, isLoading, isAuthenticated, setUser } = useAuth();
   const { t } = useI18n();
   const { toast } = useToast();
   const router = useRouter();
@@ -55,14 +56,15 @@ export default function ProfilePage() {
   const [avatarPreview, setAvatarPreview] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  const form = useForm<ProfileFormValues>({
+   const form = useForm<ProfileFormValues>({
     resolver: zodResolver(profileFormSchema),
     defaultValues: {
-      fullName: user?.fullName || user?.name || '',
-      address: user?.address || '',
-      age: user?.age || '',
-      maritalStatus: user?.maritalStatus || '',
-      preferences: user?.preferences || '',
+      fullName: '',
+      address: '',
+      age: '',
+      maritalStatus: '',
+      preferences: '',
+      photoURL: '',
     },
   });
 
@@ -80,9 +82,12 @@ export default function ProfilePage() {
           age: user.age || '',
           maritalStatus: user.maritalStatus || '',
           preferences: user.preferences || '',
+          photoURL: user.photoURL || '',
         });
         if (user.photoURL) {
             setAvatarPreview(user.photoURL);
+        } else {
+            setAvatarPreview(null);
         }
     }
   }, [user, form]);
@@ -109,14 +114,7 @@ export default function ProfilePage() {
         const uploadResult = await uploadBytes(storageRef, file);
         const downloadURL = await getDownloadURL(uploadResult.ref);
 
-        const userRef = doc(db, 'users', user.uid);
-        await updateDoc(userRef, { photoURL: downloadURL });
-        
-        setUser(prevUser => {
-          if (!prevUser) return null;
-          const updatedUser = { ...prevUser, photoURL: downloadURL };
-          return updatedUser;
-        });
+        form.setValue('photoURL', downloadURL);
 
         toast({
             title: t('profile.uploadSuccessTitle'),
@@ -153,6 +151,7 @@ export default function ProfilePage() {
         maritalStatus: data.maritalStatus || undefined,
         preferences: data.preferences,
         name: data.fullName, // Also update the base name field
+        photoURL: data.photoURL,
       }
 
       // Remove undefined keys to avoid issues with Firestore
@@ -176,7 +175,7 @@ export default function ProfilePage() {
     }
   }
   
-  if (isLoading || !user) {
+  if (isLoading || !user || form.formState.isLoading) {
     return <div className="container mx-auto px-4 py-8">{t('profile.loading')}</div>
   }
 
