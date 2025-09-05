@@ -259,7 +259,7 @@ export default function ProfilePage() {
                     render={({ field }) => (
                     <FormItem>
                         <FormLabel>{t('profile.maritalStatusLabel')}</FormLabel>
-                        <Select onValueChange={field.onChange} value={field.value}>
+                        <Select onValueChange={field.onChange} value={field.value ?? undefined}>
                         <FormControl>
                             <SelectTrigger>
                             <SelectValue placeholder={t('profile.maritalStatusPlaceholder')} />
