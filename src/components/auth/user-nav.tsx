@@ -18,6 +18,7 @@ import {
 import { useAuth } from "@/hooks/use-auth"
 import { LogOut, User as UserIcon } from "lucide-react"
 import { useI18n } from "@/hooks/use-i18n"
+import Link from "next/link"
 
 export function UserNav() {
   const { user, logout } = useAuth();
@@ -57,9 +58,11 @@ export function UserNav() {
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
         <DropdownMenuGroup>
-          <DropdownMenuItem>
-            <UserIcon className="mr-2 h-4 w-4" />
-            <span>{t('userNav.profile')}</span>
+          <DropdownMenuItem asChild>
+            <Link href="/profile">
+              <UserIcon className="mr-2 h-4 w-4" />
+              <span>{t('userNav.profile')}</span>
+            </Link>
           </DropdownMenuItem>
         </DropdownMenuGroup>
         <DropdownMenuSeparator />

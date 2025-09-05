@@ -23,4 +23,9 @@ export type User = {
   email: string;
   name: string;
   type: 'tourist' | 'provider';
+  fullName?: string;
+  address?: string;
+  age?: number;
+  maritalStatus?: 'single' | 'married' | 'other';
+  preferences?: string;
 }
