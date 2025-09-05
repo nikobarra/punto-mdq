@@ -55,17 +55,15 @@ export default function ProfilePage() {
   const [avatarPreview, setAvatarPreview] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  const defaultValues = {
-      fullName: '',
-      address: '',
-      age: '',
-      maritalStatus: '',
-      preferences: '',
-  };
-
   const form = useForm<ProfileFormValues>({
     resolver: zodResolver(profileFormSchema),
-    defaultValues
+    defaultValues: {
+      fullName: user?.fullName || user?.name || '',
+      address: user?.address || '',
+      age: user?.age || '',
+      maritalStatus: user?.maritalStatus || '',
+      preferences: user?.preferences || '',
+    },
   });
 
   useEffect(() => {
@@ -148,14 +146,17 @@ export default function ProfilePage() {
 
     try {
       const userRef = doc(db, 'users', user.uid);
-      const updatedData = {
+      const updatedData: Partial<User> = {
         fullName: data.fullName,
         address: data.address,
-        age: data.age ? Number(data.age) : null,
-        maritalStatus: data.maritalStatus || null,
+        age: data.age ? Number(data.age) : undefined,
+        maritalStatus: data.maritalStatus || undefined,
         preferences: data.preferences,
         name: data.fullName, // Also update the base name field
       }
+
+      // Remove undefined keys to avoid issues with Firestore
+      Object.keys(updatedData).forEach(key => updatedData[key as keyof typeof updatedData] === undefined && delete updatedData[key as keyof typeof updatedData]);
 
       await updateDoc(userRef, updatedData);
       
@@ -187,7 +188,7 @@ export default function ProfilePage() {
           <CardDescription>{t('profile.description')}</CardDescription>
         </CardHeader>
         <CardContent>
-          <Form {...form}>
+           <Form {...form}>
             <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
               <div className="flex items-center gap-4">
                    <Avatar className="h-20 w-20">

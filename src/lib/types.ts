@@ -27,6 +27,6 @@ export type User = {
   fullName?: string;
   address?: string;
   age?: number;
-  maritalStatus?: 'single' | 'married' | 'other';
+  maritalStatus?: 'single' | 'married' | 'other' | '';
   preferences?: string;
 }
