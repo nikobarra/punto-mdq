@@ -3,6 +3,7 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
+import Image from 'next/image';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -25,11 +26,15 @@ import {
 } from '@/components/ui/select';
 import { useAuth } from '@/hooks/use-auth';
 import { doc, updateDoc } from 'firebase/firestore';
-import { db } from '@/lib/firebase';
+import { db, storage } from '@/lib/firebase';
 import { useI18n } from '@/hooks/use-i18n';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { useRouter } from 'next/navigation';
-import { useEffect } from 'react';
+import { useEffect, useState, useRef } from 'react';
+import { getDownloadURL, ref, uploadBytes } from 'firebase/storage';
+import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
+import { User as UserIcon } from 'lucide-react';
+
 
 const profileFormSchema = z.object({
   fullName: z.string().min(2, 'Full name must be at least 2 characters.'),
@@ -42,10 +47,14 @@ const profileFormSchema = z.object({
 type ProfileFormValues = z.infer<typeof profileFormSchema>;
 
 export default function ProfilePage() {
-  const { user, isLoading, isAuthenticated } = useAuth();
+  const { user, isLoading, isAuthenticated, firebaseUser, setUser } = useAuth();
   const { t } = useI18n();
   const { toast } = useToast();
   const router = useRouter();
+  const [isUploading, setIsUploading] = useState(false);
+  const [avatarPreview, setAvatarPreview] = useState<string | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
 
   const form = useForm<ProfileFormValues>({
     resolver: zodResolver(profileFormSchema),
@@ -68,9 +77,58 @@ export default function ProfilePage() {
           maritalStatus: user.maritalStatus || undefined,
           preferences: user.preferences || '',
         });
+        if (user.photoURL) {
+            setAvatarPreview(user.photoURL);
+        }
       }
     }
   }, [user, isLoading, isAuthenticated, router, form]);
+
+  const handleAvatarChange = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (!file || !user) return;
+
+    if (file.size > 2 * 1024 * 1024) { // 2MB limit
+        toast({
+            variant: 'destructive',
+            title: t('profile.uploadErrorTitle'),
+            description: t('profile.fileSizeError'),
+        });
+        return;
+    }
+
+    setAvatarPreview(URL.createObjectURL(file));
+    setIsUploading(true);
+
+    try {
+        const storageRef = ref(storage, `avatars/${user.uid}`);
+        const uploadResult = await uploadBytes(storageRef, file);
+        const downloadURL = await getDownloadURL(uploadResult.ref);
+
+        const userRef = doc(db, 'users', user.uid);
+        await updateDoc(userRef, { photoURL: downloadURL });
+        
+        // Optimistically update user state
+        setUser(prevUser => prevUser ? { ...prevUser, photoURL: downloadURL } : null);
+
+        toast({
+            title: t('profile.uploadSuccessTitle'),
+            description: t('profile.uploadSuccessDescription'),
+        });
+
+    } catch(error) {
+        console.error("Error uploading avatar:", error);
+        toast({
+            variant: 'destructive',
+            title: t('profile.uploadErrorTitle'),
+            description: (error as Error).message,
+        });
+        // Revert preview if upload fails
+        setAvatarPreview(user.photoURL || null);
+    } finally {
+        setIsUploading(false);
+    }
+  }
 
 
   async function onSubmit(data: ProfileFormValues) {
@@ -81,14 +139,20 @@ export default function ProfilePage() {
 
     try {
       const userRef = doc(db, 'users', user.uid);
-      await updateDoc(userRef, {
+      const updatedData = {
         fullName: data.fullName,
         address: data.address,
         age: data.age ? Number(data.age) : null,
         maritalStatus: data.maritalStatus,
         preferences: data.preferences,
         name: data.fullName, // Also update the base name field
-      });
+      }
+
+      await updateDoc(userRef, updatedData);
+      
+      // Optimistically update user state
+      setUser(prevUser => prevUser ? { ...prevUser, ...updatedData } : null);
+
       toast({
         title: t('profile.updateSuccessTitle'),
         description: t('profile.updateSuccessDescription'),
@@ -117,6 +181,34 @@ export default function ProfilePage() {
         <CardContent>
           <Form {...form}>
             <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
+              <div className="flex items-center gap-4">
+                  <Avatar className="h-20 w-20">
+                      {avatarPreview ? (
+                           <Image src={avatarPreview} alt="Avatar Preview" layout="fill" objectFit="cover" className="rounded-full" />
+                      ) : (
+                          <AvatarFallback>
+                             <UserIcon className="h-10 w-10" />
+                          </AvatarFallback>
+                      )}
+                  </Avatar>
+                  <div className="flex flex-col gap-2">
+                    <Button
+                        type="button"
+                        onClick={() => fileInputRef.current?.click()}
+                        disabled={isUploading}
+                    >
+                        {isUploading ? t('profile.uploading') : t('profile.uploadButton')}
+                    </Button>
+                    <p className="text-xs text-muted-foreground">{t('profile.uploadHint')}</p>
+                    <Input 
+                      type="file"
+                      className="hidden"
+                      ref={fileInputRef}
+                      onChange={handleAvatarChange}
+                      accept="image/png, image/jpeg, image/gif"
+                    />
+                  </div>
+              </div>
               <FormField
                 control={form.control}
                 name="fullName"
@@ -197,7 +289,7 @@ export default function ProfilePage() {
                   </FormItem>
                 )}
               />
-              <Button type="submit" disabled={form.formState.isSubmitting}>
+              <Button type="submit" disabled={form.formState.isSubmitting || isUploading}>
                 {form.formState.isSubmitting ? t('profile.saving') : t('profile.saveButton')}
               </Button>
             </form>

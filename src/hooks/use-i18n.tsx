@@ -131,6 +131,13 @@ const translations: { [key in Language]: Translations } = {
       updateErrorTitle: 'Update Failed',
       notAuthenticated: 'You must be logged in to update your profile.',
       loading: "Loading your profile...",
+      uploadButton: 'Change Avatar',
+      uploading: 'Uploading...',
+      uploadHint: 'Max 2MB. JPG, PNG, GIF.',
+      uploadSuccessTitle: 'Avatar Updated',
+      uploadSuccessDescription: 'Your new avatar has been saved.',
+      uploadErrorTitle: 'Upload Failed',
+      fileSizeError: 'File is too large. Max 2MB.',
     },
   },
   es: {
@@ -254,6 +261,13 @@ const translations: { [key in Language]: Translations } = {
       updateErrorTitle: 'Error al Actualizar',
       notAuthenticated: 'Debes iniciar sesión para actualizar tu perfil.',
       loading: "Cargando tu perfil...",
+      uploadButton: 'Cambiar Avatar',
+      uploading: 'Subiendo...',
+      uploadHint: 'Máx 2MB. JPG, PNG, GIF.',
+      uploadSuccessTitle: 'Avatar Actualizado',
+      uploadSuccessDescription: 'Tu nuevo avatar ha sido guardado.',
+      uploadErrorTitle: 'Error al Subir',
+      fileSizeError: 'El archivo es muy grande. Máximo 2MB.',
     },
   }
 };

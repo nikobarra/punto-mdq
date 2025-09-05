@@ -10,6 +10,7 @@ import type { User } from '@/lib/types';
 
 type AuthContextType = {
   user: User | null;
+  setUser: React.Dispatch<React.SetStateAction<User | null>>;
   firebaseUser: FirebaseUser | null;
   isAuthenticated: boolean;
   logout: () => void;
@@ -56,6 +57,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const value = {
     user,
+    setUser,
     firebaseUser,
     isAuthenticated: !!firebaseUser && !!user,
     logout,

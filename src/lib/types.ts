@@ -23,6 +23,7 @@ export type User = {
   email: string;
   name: string;
   type: 'tourist' | 'provider';
+  photoURL?: string;
   fullName?: string;
   address?: string;
   age?: number;
