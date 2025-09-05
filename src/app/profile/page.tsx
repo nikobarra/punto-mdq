@@ -31,7 +31,7 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useState, useRef } from 'react';
 import { getDownloadURL, ref, uploadBytes } from 'firebase/storage';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
-import { User as UserIcon } from 'lucide-react';
+import { User as UserIcon, Loader2 } from 'lucide-react';
 import type { User } from '@/lib/types';
 
 
@@ -54,15 +54,15 @@ export default function ProfilePage() {
   const [isUploading, setIsUploading] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-   const form = useForm<ProfileFormValues>({
+  const form = useForm<ProfileFormValues>({
     resolver: zodResolver(profileFormSchema),
     defaultValues: {
-      fullName: user?.fullName || user?.name || '',
-      address: user?.address || '',
-      age: user?.age || '',
-      maritalStatus: user?.maritalStatus || '',
-      preferences: user?.preferences || '',
-      photoURL: user?.photoURL || '',
+      fullName: '',
+      address: '',
+      age: '',
+      maritalStatus: '',
+      preferences: '',
+      photoURL: '',
     },
   });
 
@@ -105,9 +105,9 @@ export default function ProfilePage() {
     setIsUploading(true);
 
     try {
-        const storageRef = ref(storage, `avatars/${user.uid}`);
-        const uploadResult = await uploadBytes(storageRef, file);
-        const downloadURL = await getDownloadURL(uploadResult.ref);
+        const storageRef = ref(storage, `avatars/${user.uid}/${file.name}`);
+        await uploadBytes(storageRef, file);
+        const downloadURL = await getDownloadURL(storageRef);
 
         form.setValue('photoURL', downloadURL, { shouldDirty: true }); 
 
@@ -159,7 +159,7 @@ export default function ProfilePage() {
         title: t('profile.updateSuccessTitle'),
         description: t('profile.updateSuccessDescription'),
       });
-      form.reset(data); // Resync form with new saved data
+      form.reset(form.getValues()); // Resync form with new saved data
     } catch (error) {
       console.error('Error updating profile:', error);
       toast({
@@ -170,7 +170,7 @@ export default function ProfilePage() {
     }
   }
   
-  if (isLoading || !user) {
+  if (isLoading || !user || !form.formState.isDirty && form.getValues().fullName === '') {
     return <div className="container mx-auto px-4 py-8 flex items-center justify-center"><p>{t('profile.loading')}</p></div>
   }
 
@@ -197,7 +197,12 @@ export default function ProfilePage() {
                         onClick={() => fileInputRef.current?.click()}
                         disabled={isUploading}
                     >
-                        {isUploading ? t('profile.uploading') : t('profile.uploadButton')}
+                        {isUploading ? (
+                          <>
+                           <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                           {t('profile.uploading')}
+                          </>
+                        ) : t('profile.uploadButton')}
                     </Button>
                     <p className="text-xs text-muted-foreground">{t('profile.uploadHint')}</p>
                     <Input 
