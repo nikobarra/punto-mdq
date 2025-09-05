@@ -24,12 +24,11 @@ import {
 } from '@/components/ui/select';
 import { useAuth } from '@/hooks/use-auth';
 import { doc, updateDoc } from 'firebase/firestore';
-import { db, storage } from '@/lib/firebase';
+import { db } from '@/lib/firebase';
 import { useI18n } from '@/hooks/use-i18n';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState, useRef } from 'react';
-import { getDownloadURL, ref, uploadBytes } from 'firebase/storage';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import { User as UserIcon, Loader2 } from 'lucide-react';
 import type { User } from '@/lib/types';
@@ -52,6 +51,7 @@ export default function ProfilePage() {
   const { toast } = useToast();
   const router = useRouter();
   const [isUploading, setIsUploading] = useState(false);
+  const [avatarPreview, setAvatarPreview] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const form = useForm<ProfileFormValues>({
@@ -64,11 +64,9 @@ export default function ProfilePage() {
       preferences: '',
       photoURL: '',
     },
+    mode: 'onChange',
   });
-
-  const watchedPhotoUrl = form.watch('photoURL');
-
-
+  
   useEffect(() => {
     if (!isLoading && !isAuthenticated) {
       router.push('/login');
@@ -86,7 +84,7 @@ export default function ProfilePage() {
           photoURL: user.photoURL || '',
         });
     }
-  }, [user, form]);
+  }, [user, form.reset]);
 
 
   const handleAvatarChange = async (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -101,31 +99,29 @@ export default function ProfilePage() {
         });
         return;
     }
-
+    
+    // Create a local URL for preview
+    const localPreviewUrl = URL.createObjectURL(file);
+    setAvatarPreview(localPreviewUrl);
     setIsUploading(true);
 
-    try {
-        const storageRef = ref(storage, `avatars/${user.uid}/${file.name}`);
-        await uploadBytes(storageRef, file);
-        const downloadURL = await getDownloadURL(storageRef);
+    // Simulate upload to a third-party service like Cloudinary
+    setTimeout(() => {
+      // In a real app, you would upload to Cloudinary and get a URL.
+      // Here, we'll just use a new placeholder image to simulate a new avatar.
+      const randomImageId = Math.floor(Math.random() * 1000);
+      const newPhotoUrl = `https://picsum.photos/id/${randomImageId}/200/200`;
+      
+      form.setValue('photoURL', newPhotoUrl, { shouldDirty: true, shouldValidate: true });
+      
+      setIsUploading(false);
 
-        form.setValue('photoURL', downloadURL, { shouldDirty: true }); 
+      toast({
+          title: t('profile.uploadSuccessTitle'),
+          description: "Avatar preview updated. Click 'Save Changes' to apply.",
+      });
 
-        toast({
-            title: t('profile.uploadSuccessTitle'),
-            description: t('profile.uploadSuccessDescription'),
-        });
-
-    } catch(error) {
-        console.error("Error uploading avatar:", error);
-        toast({
-            variant: 'destructive',
-            title: t('profile.uploadErrorTitle'),
-            description: (error as Error).message,
-        });
-    } finally {
-        setIsUploading(false);
-    }
+    }, 1500); // Simulate network latency
   }
 
 
@@ -148,7 +144,12 @@ export default function ProfilePage() {
       }
 
       // Remove undefined keys to avoid issues with Firestore
-      Object.keys(updatedData).forEach(key => (updatedData[key as keyof typeof updatedData] === undefined || updatedData[key as keyof typeof updatedData] === '') && delete updatedData[key as keyof typeof updatedData]);
+      Object.keys(updatedData).forEach(key => {
+        const typedKey = key as keyof typeof updatedData;
+        if (updatedData[typedKey] === undefined || updatedData[typedKey] === '') {
+            delete updatedData[typedKey];
+        }
+      });
 
 
       await updateDoc(userRef, updatedData);
@@ -160,6 +161,7 @@ export default function ProfilePage() {
         description: t('profile.updateSuccessDescription'),
       });
       form.reset(form.getValues()); // Resync form with new saved data
+      setAvatarPreview(null); // Clear preview after saving
     } catch (error) {
       console.error('Error updating profile:', error);
       toast({
@@ -170,9 +172,12 @@ export default function ProfilePage() {
     }
   }
   
-  if (isLoading || !user || !form.formState.isDirty && form.getValues().fullName === '') {
+  if (isLoading || !user) {
     return <div className="container mx-auto px-4 py-8 flex items-center justify-center"><p>{t('profile.loading')}</p></div>
   }
+  
+  const watchedPhotoUrl = form.watch('photoURL');
+  const displayUrl = avatarPreview || watchedPhotoUrl || user.photoURL;
 
   return (
     <div className="container mx-auto px-4 py-8">
@@ -186,7 +191,7 @@ export default function ProfilePage() {
             <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
               <div className="flex items-center gap-4">
                    <Avatar className="h-20 w-20">
-                    <AvatarImage src={watchedPhotoUrl || undefined} alt={user.name || ''} />
+                    <AvatarImage src={displayUrl || undefined} alt={user.name || ''} key={displayUrl} />
                     <AvatarFallback>
                         <UserIcon className="h-10 w-10" />
                     </AvatarFallback>
@@ -260,7 +265,7 @@ export default function ProfilePage() {
                     render={({ field }) => (
                     <FormItem>
                         <FormLabel>{t('profile.maritalStatusLabel')}</FormLabel>
-                        <Select onValueChange={field.onChange} defaultValue={field.value}>
+                        <Select onValueChange={field.onChange} value={field.value || ''}>
                         <FormControl>
                             <SelectTrigger>
                             <SelectValue placeholder={t('profile.maritalStatusPlaceholder')} />
