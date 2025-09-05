@@ -167,6 +167,16 @@ export default function ProfilePage() {
     }
   }
 
+  const normalizeText = (text?: string): string | undefined => {
+    if (!text) return undefined;
+    return text.trim().replace(/[^a-zA-Z0-9\s]/g, '').replace(/\s+/g, ' ').toUpperCase();
+  }
+
+  const normalizePhone = (phone?: string): string | undefined => {
+    if (!phone) return undefined;
+    return phone.replace(/\D/g, '');
+  }
+
 
   async function onSubmit(data: ProfileFormValues) {
     if (!user) {
@@ -177,19 +187,19 @@ export default function ProfilePage() {
     try {
       const userRef = doc(db, 'users', user.uid);
       const updatedData: Partial<User> = {
-        fullName: data.fullName,
-        street: data.street,
-        streetNumber: data.streetNumber,
-        department: data.department,
-        city: data.city,
-        province: data.province,
-        postalCode: data.postalCode,
-        country: data.country,
-        phone: data.phone,
+        fullName: normalizeText(data.fullName),
+        street: normalizeText(data.street),
+        streetNumber: data.streetNumber?.trim(),
+        department: normalizeText(data.department),
+        city: normalizeText(data.city),
+        province: normalizeText(data.province),
+        postalCode: data.postalCode?.trim().toUpperCase(),
+        country: normalizeText(data.country),
+        phone: normalizePhone(data.phone),
         age: data.age ? Number(data.age) : undefined,
         maritalStatus: data.maritalStatus || undefined,
         preferences: data.preferences,
-        name: data.fullName, // Also update the base name field
+        name: normalizeText(data.fullName) || user.name,
         photoURL: data.photoURL,
       }
 
@@ -221,7 +231,7 @@ export default function ProfilePage() {
     }
   }
   
-  if (isLoading || !user || !isFormReady) {
+  if (isLoading || !isFormReady) {
     return <div className="container mx-auto px-4 py-8 flex items-center justify-center"><p>{t('profile.loading')}</p></div>
   }
   
@@ -239,7 +249,7 @@ export default function ProfilePage() {
             <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
               <div className="flex items-center gap-4">
                    <Avatar className="h-20 w-20">
-                    <AvatarImage src={watchedPhotoUrl || undefined} alt={user.name || ''} key={watchedPhotoUrl} />
+                    <AvatarImage src={watchedPhotoUrl || undefined} alt={user?.name || ''} key={watchedPhotoUrl} />
                     <AvatarFallback>
                         <UserIcon className="h-10 w-10" />
                     </AvatarFallback>
@@ -410,7 +420,7 @@ export default function ProfilePage() {
                     render={({ field }) => (
                     <FormItem>
                         <FormLabel>{t('profile.maritalStatusLabel')}</FormLabel>
-                        <Select onValueChange={field.onChange} value={field.value || ''}>
+                        <Select onValueChange={field.onChange} defaultValue={field.value || ''}>
                           <FormControl>
                             <SelectTrigger>
                             <SelectValue placeholder={t('profile.maritalStatusPlaceholder')} />
