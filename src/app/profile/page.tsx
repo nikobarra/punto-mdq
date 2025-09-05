@@ -42,7 +42,7 @@ const profileFormSchema = z.object({
   age: z.coerce.number().int().positive('Age must be a positive number.').optional().or(z.literal('')),
   maritalStatus: z.enum(['single', 'married', 'other', '']).optional(),
   preferences: z.string().optional(),
-  photoURL: z.string().url().optional(),
+  photoURL: z.string().url().optional().or(z.literal('')),
 });
 
 type ProfileFormValues = z.infer<typeof profileFormSchema>;
@@ -53,7 +53,6 @@ export default function ProfilePage() {
   const { toast } = useToast();
   const router = useRouter();
   const [isUploading, setIsUploading] = useState(false);
-  const [avatarPreview, setAvatarPreview] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
    const form = useForm<ProfileFormValues>({
@@ -67,6 +66,9 @@ export default function ProfilePage() {
       photoURL: '',
     },
   });
+
+  const watchedPhotoUrl = form.watch('photoURL');
+
 
   useEffect(() => {
     if (!isLoading && !isAuthenticated) {
@@ -84,11 +86,6 @@ export default function ProfilePage() {
           preferences: user.preferences || '',
           photoURL: user.photoURL || '',
         });
-        if (user.photoURL) {
-            setAvatarPreview(user.photoURL);
-        } else {
-            setAvatarPreview(null);
-        }
     }
   }, [user, form]);
 
@@ -106,7 +103,9 @@ export default function ProfilePage() {
         return;
     }
 
-    setAvatarPreview(URL.createObjectURL(file));
+    const localPreviewUrl = URL.createObjectURL(file);
+    // Directly update form value to show preview
+    form.setValue('photoURL', localPreviewUrl, { shouldDirty: false }); 
     setIsUploading(true);
 
     try {
@@ -114,7 +113,7 @@ export default function ProfilePage() {
         const uploadResult = await uploadBytes(storageRef, file);
         const downloadURL = await getDownloadURL(uploadResult.ref);
 
-        form.setValue('photoURL', downloadURL);
+        form.setValue('photoURL', downloadURL, { shouldDirty: true });
 
         toast({
             title: t('profile.uploadSuccessTitle'),
@@ -129,7 +128,7 @@ export default function ProfilePage() {
             description: (error as Error).message,
         });
         // Revert preview if upload fails
-        setAvatarPreview(user.photoURL || null);
+        form.setValue('photoURL', user.photoURL || '', { shouldDirty: false });
     } finally {
         setIsUploading(false);
     }
@@ -155,7 +154,8 @@ export default function ProfilePage() {
       }
 
       // Remove undefined keys to avoid issues with Firestore
-      Object.keys(updatedData).forEach(key => updatedData[key as keyof typeof updatedData] === undefined && delete updatedData[key as keyof typeof updatedData]);
+      Object.keys(updatedData).forEach(key => (updatedData[key as keyof typeof updatedData] === undefined || updatedData[key as keyof typeof updatedData] === '') && delete updatedData[key as keyof typeof updatedData]);
+
 
       await updateDoc(userRef, updatedData);
       
@@ -165,6 +165,7 @@ export default function ProfilePage() {
         title: t('profile.updateSuccessTitle'),
         description: t('profile.updateSuccessDescription'),
       });
+      form.reset(data); // Resync form with new saved data
     } catch (error) {
       console.error('Error updating profile:', error);
       toast({
@@ -175,7 +176,7 @@ export default function ProfilePage() {
     }
   }
   
-  if (isLoading || !user || form.formState.isLoading) {
+  if (isLoading || !user) {
     return <div className="container mx-auto px-4 py-8">{t('profile.loading')}</div>
   }
 
@@ -191,13 +192,10 @@ export default function ProfilePage() {
             <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
               <div className="flex items-center gap-4">
                    <Avatar className="h-20 w-20">
-                     {avatarPreview ? (
-                       <img src={avatarPreview} alt="Avatar Preview" className="object-cover h-full w-full rounded-full" />
-                     ) : (
-                       <AvatarFallback>
-                         <UserIcon className="h-10 w-10" />
-                       </AvatarFallback>
-                     )}
+                    <AvatarImage src={watchedPhotoUrl || undefined} alt={user.name} />
+                    <AvatarFallback>
+                        <UserIcon className="h-10 w-10" />
+                    </AvatarFallback>
                    </Avatar>
                   <div className="flex flex-col gap-2">
                     <Button
@@ -298,7 +296,7 @@ export default function ProfilePage() {
                   </FormItem>
                 )}
               />
-              <Button type="submit" disabled={form.formState.isSubmitting || isUploading}>
+              <Button type="submit" disabled={form.formState.isSubmitting || isUploading || !form.formState.isDirty}>
                 {form.formState.isSubmitting ? t('profile.saving') : t('profile.saveButton')}
               </Button>
             </form>
