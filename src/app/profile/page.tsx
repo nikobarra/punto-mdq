@@ -40,7 +40,7 @@ const profileFormSchema = z.object({
   fullName: z.string().min(2, 'Full name must be at least 2 characters.').optional(),
   address: z.string().optional(),
   age: z.coerce.number().int().positive('Age must be a positive number.').optional().or(z.literal('')),
-  maritalStatus: z.enum(['single', 'married', 'other']).optional(),
+  maritalStatus: z.enum(['single', 'married', 'other', '']).optional(),
   preferences: z.string().optional(),
 });
 
@@ -62,7 +62,7 @@ export default function ProfilePage() {
       fullName: '',
       address: '',
       age: '',
-      maritalStatus: undefined,
+      maritalStatus: '',
       preferences: '',
     },
   });
@@ -76,7 +76,7 @@ export default function ProfilePage() {
           fullName: user.fullName || user.name || '',
           address: user.address || '',
           age: user.age || '',
-          maritalStatus: user.maritalStatus,
+          maritalStatus: user.maritalStatus || '',
           preferences: user.preferences || '',
         });
         if (user.photoURL) {
@@ -259,7 +259,7 @@ export default function ProfilePage() {
                     render={({ field }) => (
                     <FormItem>
                         <FormLabel>{t('profile.maritalStatusLabel')}</FormLabel>
-                        <Select onValueChange={field.onChange} value={field.value ?? undefined}>
+                        <Select onValueChange={field.onChange} value={field.value ?? ''}>
                         <FormControl>
                             <SelectTrigger>
                             <SelectValue placeholder={t('profile.maritalStatusPlaceholder')} />
