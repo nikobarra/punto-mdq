@@ -76,7 +76,7 @@ export default function ProfilePage() {
           fullName: user.fullName || user.name || '',
           address: user.address || '',
           age: user.age || '',
-          maritalStatus: user.maritalStatus || undefined,
+          maritalStatus: user.maritalStatus,
           preferences: user.preferences || '',
         });
         if (user.photoURL) {
@@ -113,8 +113,6 @@ export default function ProfilePage() {
         setUser(prevUser => {
           if (!prevUser) return null;
           const updatedUser = { ...prevUser, photoURL: downloadURL };
-          // This state update is crucial to re-render and reflect the new avatar
-          setAvatarPreview(updatedUser.photoURL!);
           return updatedUser;
         });
 
@@ -150,7 +148,7 @@ export default function ProfilePage() {
         fullName: data.fullName,
         address: data.address,
         age: data.age ? Number(data.age) : null,
-        maritalStatus: data.maritalStatus,
+        maritalStatus: data.maritalStatus || null,
         preferences: data.preferences,
         name: data.fullName, // Also update the base name field
       }
@@ -188,15 +186,15 @@ export default function ProfilePage() {
           <Form {...form}>
             <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
               <div className="flex items-center gap-4">
-                  <Avatar className="h-20 w-20">
-                      {avatarPreview ? (
-                           <AvatarImage src={avatarPreview} alt="Avatar Preview" className="object-cover" />
-                      ) : (
-                          <AvatarFallback>
-                             <UserIcon className="h-10 w-10" />
-                          </AvatarFallback>
-                      )}
-                  </Avatar>
+                   <Avatar className="h-20 w-20">
+                     {avatarPreview ? (
+                       <img src={avatarPreview} alt="Avatar Preview" className="object-cover h-full w-full rounded-full" />
+                     ) : (
+                       <AvatarFallback>
+                         <UserIcon className="h-10 w-10" />
+                       </AvatarFallback>
+                     )}
+                   </Avatar>
                   <div className="flex flex-col gap-2">
                     <Button
                         type="button"
@@ -261,7 +259,7 @@ export default function ProfilePage() {
                     render={({ field }) => (
                     <FormItem>
                         <FormLabel>{t('profile.maritalStatusLabel')}</FormLabel>
-                        <Select onValueChange={field.onChange} value={field.value ?? undefined}>
+                        <Select onValueChange={field.onChange} value={field.value}>
                         <FormControl>
                             <SelectTrigger>
                             <SelectValue placeholder={t('profile.maritalStatusPlaceholder')} />
