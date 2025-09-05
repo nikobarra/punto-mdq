@@ -37,7 +37,7 @@ import { User as UserIcon } from 'lucide-react';
 
 
 const profileFormSchema = z.object({
-  fullName: z.string().min(2, 'Full name must be at least 2 characters.'),
+  fullName: z.string().min(2, 'Full name must be at least 2 characters.').optional(),
   address: z.string().optional(),
   age: z.coerce.number().int().positive('Age must be a positive number.').optional().or(z.literal('')),
   maritalStatus: z.enum(['single', 'married', 'other']).optional(),
@@ -110,8 +110,13 @@ export default function ProfilePage() {
         const userRef = doc(db, 'users', user.uid);
         await updateDoc(userRef, { photoURL: downloadURL });
         
-        // Optimistically update user state
-        setUser(prevUser => prevUser ? { ...prevUser, photoURL: downloadURL } : null);
+        setUser(prevUser => {
+          const updatedUser = prevUser ? { ...prevUser, photoURL: downloadURL } : null;
+          if (updatedUser) {
+            setAvatarPreview(updatedUser.photoURL!);
+          }
+          return updatedUser;
+        });
 
         toast({
             title: t('profile.uploadSuccessTitle'),
@@ -152,7 +157,6 @@ export default function ProfilePage() {
 
       await updateDoc(userRef, updatedData);
       
-      // Optimistically update user state
       setUser(prevUser => prevUser ? { ...prevUser, ...updatedData } : null);
 
       toast({
@@ -218,7 +222,7 @@ export default function ProfilePage() {
                   <FormItem>
                     <FormLabel>{t('profile.fullNameLabel')}</FormLabel>
                     <FormControl>
-                      <Input placeholder={t('profile.fullNamePlaceholder')} {...field} />
+                      <Input placeholder={t('profile.fullNamePlaceholder')} {...field} value={field.value ?? ''} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -231,7 +235,7 @@ export default function ProfilePage() {
                   <FormItem>
                     <FormLabel>{t('profile.addressLabel')}</FormLabel>
                     <FormControl>
-                      <Input placeholder={t('profile.addressPlaceholder')} {...field} />
+                      <Input placeholder={t('profile.addressPlaceholder')} {...field} value={field.value ?? ''} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -245,7 +249,7 @@ export default function ProfilePage() {
                     <FormItem>
                         <FormLabel>{t('profile.ageLabel')}</FormLabel>
                         <FormControl>
-                        <Input type="number" placeholder="e.g., 30" {...field} />
+                        <Input type="number" placeholder="e.g., 30" {...field} value={field.value ?? ''} />
                         </FormControl>
                         <FormMessage />
                     </FormItem>
@@ -257,7 +261,7 @@ export default function ProfilePage() {
                     render={({ field }) => (
                     <FormItem>
                         <FormLabel>{t('profile.maritalStatusLabel')}</FormLabel>
-                        <Select onValueChange={field.onChange} value={field.value || undefined}>
+                        <Select onValueChange={field.onChange} value={field.value ?? undefined}>
                         <FormControl>
                             <SelectTrigger>
                             <SelectValue placeholder={t('profile.maritalStatusPlaceholder')} />
@@ -285,6 +289,7 @@ export default function ProfilePage() {
                         placeholder={t('profile.preferencesPlaceholder')}
                         className="min-h-[100px]"
                         {...field}
+                        value={field.value ?? ''}
                       />
                     </FormControl>
                     <FormMessage />
