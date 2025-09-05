@@ -186,7 +186,7 @@ export default function ProfilePage() {
               <div className="flex items-center gap-4">
                   <Avatar className="h-20 w-20">
                       {avatarPreview ? (
-                           <Image src={avatarPreview} alt="Avatar Preview" layout="fill" objectFit="cover" className="rounded-full" />
+                           <img src={avatarPreview} alt="Avatar Preview" className="h-full w-full object-cover rounded-full" />
                       ) : (
                           <AvatarFallback>
                              <UserIcon className="h-10 w-10" />
@@ -257,7 +257,7 @@ export default function ProfilePage() {
                     render={({ field }) => (
                     <FormItem>
                         <FormLabel>{t('profile.maritalStatusLabel')}</FormLabel>
-                        <Select onValueChange={field.onChange} value={field.value}>
+                        <Select onValueChange={field.onChange} value={field.value || undefined}>
                         <FormControl>
                             <SelectTrigger>
                             <SelectValue placeholder={t('profile.maritalStatusPlaceholder')} />
