@@ -55,23 +55,27 @@ export default function ProfilePage() {
   const [avatarPreview, setAvatarPreview] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-
-  const form = useForm<ProfileFormValues>({
-    resolver: zodResolver(profileFormSchema),
-    defaultValues: {
+  const defaultValues = {
       fullName: '',
       address: '',
       age: '',
       maritalStatus: '',
       preferences: '',
-    },
+  };
+
+  const form = useForm<ProfileFormValues>({
+    resolver: zodResolver(profileFormSchema),
+    defaultValues
   });
 
   useEffect(() => {
-    if (!isLoading) {
-      if (!isAuthenticated) {
-        router.push('/login');
-      } else if (user) {
+    if (!isLoading && !isAuthenticated) {
+      router.push('/login');
+    }
+  }, [isLoading, isAuthenticated, router]);
+  
+  useEffect(() => {
+    if (user) {
         form.reset({
           fullName: user.fullName || user.name || '',
           address: user.address || '',
@@ -82,9 +86,9 @@ export default function ProfilePage() {
         if (user.photoURL) {
             setAvatarPreview(user.photoURL);
         }
-      }
     }
-  }, [user, isLoading, isAuthenticated, router, form]);
+  }, [user, form]);
+
 
   const handleAvatarChange = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
