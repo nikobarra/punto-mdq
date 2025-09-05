@@ -33,6 +33,14 @@ export default function SignupPage() {
 
   const handleSubmit = async (event: FormEvent) => {
     event.preventDefault();
+    if (password.length < 6) {
+      toast({
+        variant: 'destructive',
+        title: t('signup.errorTitle'),
+        description: t('signup.passwordLengthError'),
+      });
+      return;
+    }
     try {
       // 1. Create user in Firebase Auth
       const userCredential = await createUserWithEmailAndPassword(auth, email, password);
