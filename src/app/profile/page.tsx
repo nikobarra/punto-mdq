@@ -32,6 +32,7 @@ import { useEffect, useState, useRef } from 'react';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import { User as UserIcon, Loader2 } from 'lucide-react';
 import type { User } from '@/lib/types';
+import { uploadAvatar } from '@/lib/actions';
 
 
 const profileFormSchema = z.object({
@@ -51,8 +52,8 @@ export default function ProfilePage() {
   const { toast } = useToast();
   const router = useRouter();
   const [isUploading, setIsUploading] = useState(false);
-  const [avatarPreview, setAvatarPreview] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const [isFormReady, setIsFormReady] = useState(false);
 
   const form = useForm<ProfileFormValues>({
     resolver: zodResolver(profileFormSchema),
@@ -83,6 +84,7 @@ export default function ProfilePage() {
           preferences: user.preferences || '',
           photoURL: user.photoURL || '',
         });
+        setIsFormReady(true);
     }
   }, [user, form.reset]);
 
@@ -91,37 +93,57 @@ export default function ProfilePage() {
     const file = event.target.files?.[0];
     if (!file || !user) return;
 
-    if (file.size > 2 * 1024 * 1024) { // 2MB limit
+    if (file.size > 4 * 1024 * 1024) { // 4MB limit for uploads
         toast({
             variant: 'destructive',
             title: t('profile.uploadErrorTitle'),
-            description: t('profile.fileSizeError'),
+            description: 'File size cannot exceed 4MB.',
         });
         return;
     }
     
-    // Create a local URL for preview
-    const localPreviewUrl = URL.createObjectURL(file);
-    setAvatarPreview(localPreviewUrl);
     setIsUploading(true);
 
-    // Simulate upload to a third-party service like Cloudinary
-    setTimeout(() => {
-      // In a real app, you would upload to Cloudinary and get a URL.
-      // Here, we'll just use a new placeholder image to simulate a new avatar.
-      const randomImageId = Math.floor(Math.random() * 1000);
-      const newPhotoUrl = `https://picsum.photos/id/${randomImageId}/200/200`;
-      
-      form.setValue('photoURL', newPhotoUrl, { shouldDirty: true, shouldValidate: true });
-      
-      setIsUploading(false);
+    const reader = new FileReader();
+    reader.readAsDataURL(file);
+    reader.onloadend = async () => {
+        const base64data = reader.result as string;
 
-      toast({
-          title: t('profile.uploadSuccessTitle'),
-          description: "Avatar preview updated. Click 'Save Changes' to apply.",
-      });
+        try {
+            const result = await uploadAvatar(user.uid, base64data);
 
-    }, 1500); // Simulate network latency
+            if (result.success && result.url) {
+                form.setValue('photoURL', result.url, { shouldDirty: true, shouldValidate: true });
+                 toast({
+                    title: t('profile.uploadSuccessTitle'),
+                    description: "Avatar preview updated. Click 'Save Changes' to apply.",
+                });
+            } else {
+                 toast({
+                    variant: 'destructive',
+                    title: t('profile.uploadErrorTitle'),
+                    description: result.error,
+                });
+            }
+
+        } catch (error) {
+             toast({
+                variant: 'destructive',
+                title: t('profile.uploadErrorTitle'),
+                description: 'An unknown error occurred during upload.',
+            });
+        } finally {
+            setIsUploading(false);
+        }
+    };
+    reader.onerror = () => {
+        setIsUploading(false);
+        toast({
+            variant: 'destructive',
+            title: t('profile.uploadErrorTitle'),
+            description: "Failed to read file.",
+        });
+    }
   }
 
 
@@ -161,7 +183,6 @@ export default function ProfilePage() {
         description: t('profile.updateSuccessDescription'),
       });
       form.reset(form.getValues()); // Resync form with new saved data
-      setAvatarPreview(null); // Clear preview after saving
     } catch (error) {
       console.error('Error updating profile:', error);
       toast({
@@ -172,12 +193,11 @@ export default function ProfilePage() {
     }
   }
   
-  if (isLoading || !user) {
+  if (isLoading || !user || !isFormReady) {
     return <div className="container mx-auto px-4 py-8 flex items-center justify-center"><p>{t('profile.loading')}</p></div>
   }
   
   const watchedPhotoUrl = form.watch('photoURL');
-  const displayUrl = avatarPreview || watchedPhotoUrl || user.photoURL;
 
   return (
     <div className="container mx-auto px-4 py-8">
@@ -191,7 +211,7 @@ export default function ProfilePage() {
             <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
               <div className="flex items-center gap-4">
                    <Avatar className="h-20 w-20">
-                    <AvatarImage src={displayUrl || undefined} alt={user.name || ''} key={displayUrl} />
+                    <AvatarImage src={watchedPhotoUrl || undefined} alt={user.name || ''} key={watchedPhotoUrl} />
                     <AvatarFallback>
                         <UserIcon className="h-10 w-10" />
                     </AvatarFallback>
@@ -265,17 +285,17 @@ export default function ProfilePage() {
                     render={({ field }) => (
                     <FormItem>
                         <FormLabel>{t('profile.maritalStatusLabel')}</FormLabel>
-                        <Select onValueChange={field.onChange} value={field.value || ''}>
-                        <FormControl>
+                        <Select onValueChange={field.onChange} defaultValue={field.value}>
+                          <FormControl>
                             <SelectTrigger>
                             <SelectValue placeholder={t('profile.maritalStatusPlaceholder')} />
                             </SelectTrigger>
-                        </FormControl>
-                        <SelectContent>
+                          </FormControl>
+                          <SelectContent>
                             <SelectItem value="single">{t('profile.single')}</SelectItem>
                             <SelectItem value="married">{t('profile.married')}</SelectItem>
                             <SelectItem value="other">{t('profile.other')}</SelectItem>
-                        </SelectContent>
+                          </SelectContent>
                         </Select>
                         <FormMessage />
                     </FormItem>
