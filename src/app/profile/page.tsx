@@ -32,7 +32,7 @@ import { useEffect, useState, useRef } from 'react';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import { User as UserIcon, Loader2 } from 'lucide-react';
 import type { User } from '@/lib/types';
-import { uploadAvatar } from '@/lib/actions';
+import { uploadAvatar } from '@/lib/cloudinary';
 
 
 const profileFormSchema = z.object({
