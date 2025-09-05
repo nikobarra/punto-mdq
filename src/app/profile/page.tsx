@@ -111,10 +111,10 @@ export default function ProfilePage() {
         await updateDoc(userRef, { photoURL: downloadURL });
         
         setUser(prevUser => {
-          const updatedUser = prevUser ? { ...prevUser, photoURL: downloadURL } : null;
-          if (updatedUser) {
-            setAvatarPreview(updatedUser.photoURL!);
-          }
+          if (!prevUser) return null;
+          const updatedUser = { ...prevUser, photoURL: downloadURL };
+          // This state update is crucial to re-render and reflect the new avatar
+          setAvatarPreview(updatedUser.photoURL!);
           return updatedUser;
         });
 
@@ -190,7 +190,7 @@ export default function ProfilePage() {
               <div className="flex items-center gap-4">
                   <Avatar className="h-20 w-20">
                       {avatarPreview ? (
-                           <img src={avatarPreview} alt="Avatar Preview" className="h-full w-full object-cover rounded-full" />
+                           <AvatarImage src={avatarPreview} alt="Avatar Preview" className="object-cover" />
                       ) : (
                           <AvatarFallback>
                              <UserIcon className="h-10 w-10" />
