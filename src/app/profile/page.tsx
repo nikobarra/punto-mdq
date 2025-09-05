@@ -103,9 +103,6 @@ export default function ProfilePage() {
         return;
     }
 
-    const localPreviewUrl = URL.createObjectURL(file);
-    // Directly update form value to show preview
-    form.setValue('photoURL', localPreviewUrl, { shouldDirty: false }); 
     setIsUploading(true);
 
     try {
@@ -261,7 +258,7 @@ export default function ProfilePage() {
                     render={({ field }) => (
                     <FormItem>
                         <FormLabel>{t('profile.maritalStatusLabel')}</FormLabel>
-                        <Select onValueChange={field.onChange} value={field.value ?? ''}>
+                        <Select onValueChange={field.onChange} value={field.value || ''}>
                         <FormControl>
                             <SelectTrigger>
                             <SelectValue placeholder={t('profile.maritalStatusPlaceholder')} />
