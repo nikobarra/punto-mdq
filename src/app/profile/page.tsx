@@ -37,7 +37,13 @@ import { uploadAvatar } from '@/lib/cloudinary';
 
 const profileFormSchema = z.object({
   fullName: z.string().min(2, 'Full name must be at least 2 characters.').optional(),
-  address: z.string().optional(),
+  street: z.string().optional(),
+  streetNumber: z.string().optional(),
+  city: z.string().optional(),
+  province: z.string().optional(),
+  postalCode: z.string().optional(),
+  country: z.string().optional(),
+  phone: z.string().optional(),
   age: z.coerce.number().int().positive('Age must be a positive number.').optional().or(z.literal('')),
   maritalStatus: z.enum(['single', 'married', 'other', '']).optional(),
   preferences: z.string().optional(),
@@ -59,7 +65,13 @@ export default function ProfilePage() {
     resolver: zodResolver(profileFormSchema),
     defaultValues: {
       fullName: '',
-      address: '',
+      street: '',
+      streetNumber: '',
+      city: '',
+      province: '',
+      postalCode: '',
+      country: '',
+      phone: '',
       age: '',
       maritalStatus: '',
       preferences: '',
@@ -78,7 +90,13 @@ export default function ProfilePage() {
     if (user) {
         form.reset({
           fullName: user.fullName || user.name || '',
-          address: user.address || '',
+          street: user.street || '',
+          streetNumber: user.streetNumber || '',
+          city: user.city || '',
+          province: user.province || '',
+          postalCode: user.postalCode || '',
+          country: user.country || '',
+          phone: user.phone || '',
           age: user.age || '',
           maritalStatus: user.maritalStatus || '',
           preferences: user.preferences || '',
@@ -93,11 +111,11 @@ export default function ProfilePage() {
     const file = event.target.files?.[0];
     if (!file || !user) return;
 
-    if (file.size > 4 * 1024 * 1024) { // 4MB limit for uploads
+    if (file.size > 2 * 1024 * 1024) { // 2MB limit for uploads
         toast({
             variant: 'destructive',
             title: t('profile.uploadErrorTitle'),
-            description: 'File size cannot exceed 4MB.',
+            description: t('profile.fileSizeError'),
         });
         return;
     }
@@ -116,7 +134,7 @@ export default function ProfilePage() {
                 form.setValue('photoURL', result.url, { shouldDirty: true, shouldValidate: true });
                  toast({
                     title: t('profile.uploadSuccessTitle'),
-                    description: "Avatar preview updated. Click 'Save Changes' to apply.",
+                    description: t('profile.uploadSuccessDescription'),
                 });
             } else {
                  toast({
@@ -157,7 +175,13 @@ export default function ProfilePage() {
       const userRef = doc(db, 'users', user.uid);
       const updatedData: Partial<User> = {
         fullName: data.fullName,
-        address: data.address,
+        street: data.street,
+        streetNumber: data.streetNumber,
+        city: data.city,
+        province: data.province,
+        postalCode: data.postalCode,
+        country: data.country,
+        phone: data.phone,
         age: data.age ? Number(data.age) : undefined,
         maritalStatus: data.maritalStatus || undefined,
         preferences: data.preferences,
@@ -252,19 +276,103 @@ export default function ProfilePage() {
                   </FormItem>
                 )}
               />
-              <FormField
-                control={form.control}
-                name="address"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>{t('profile.addressLabel')}</FormLabel>
-                    <FormControl>
-                      <Input placeholder={t('profile.addressPlaceholder')} {...field} value={field.value ?? ''} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+                  <FormField
+                    control={form.control}
+                    name="street"
+                    render={({ field }) => (
+                      <FormItem className="md:col-span-2">
+                        <FormLabel>{t('profile.streetLabel')}</FormLabel>
+                        <FormControl>
+                          <Input placeholder={t('profile.streetPlaceholder')} {...field} value={field.value ?? ''} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={form.control}
+                    name="streetNumber"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>{t('profile.streetNumberLabel')}</FormLabel>
+                        <FormControl>
+                          <Input placeholder={t('profile.streetNumberPlaceholder')} {...field} value={field.value ?? ''} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+              </div>
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+                    <FormField
+                        control={form.control}
+                        name="city"
+                        render={({ field }) => (
+                        <FormItem>
+                            <FormLabel>{t('profile.cityLabel')}</FormLabel>
+                            <FormControl>
+                            <Input placeholder={t('profile.cityPlaceholder')} {...field} value={field.value ?? ''} />
+                            </FormControl>
+                            <FormMessage />
+                        </FormItem>
+                        )}
+                    />
+                    <FormField
+                        control={form.control}
+                        name="province"
+                        render={({ field }) => (
+                        <FormItem>
+                            <FormLabel>{t('profile.provinceLabel')}</FormLabel>
+                            <FormControl>
+                            <Input placeholder={t('profile.provincePlaceholder')} {...field} value={field.value ?? ''} />
+                            </FormControl>
+                            <FormMessage />
+                        </FormItem>
+                        )}
+                    />
+                    <FormField
+                        control={form.control}
+                        name="postalCode"
+                        render={({ field }) => (
+                        <FormItem>
+                            <FormLabel>{t('profile.postalCodeLabel')}</FormLabel>
+                            <FormControl>
+                            <Input placeholder={t('profile.postalCodePlaceholder')} {...field} value={field.value ?? ''} />
+                            </FormControl>
+                            <FormMessage />
+                        </FormItem>
+                        )}
+                    />
+                </div>
+                 <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                     <FormField
+                        control={form.control}
+                        name="country"
+                        render={({ field }) => (
+                        <FormItem>
+                            <FormLabel>{t('profile.countryLabel')}</FormLabel>
+                            <FormControl>
+                            <Input placeholder={t('profile.countryPlaceholder')} {...field} value={field.value ?? ''} />
+                            </FormControl>
+                            <FormMessage />
+                        </FormItem>
+                        )}
+                    />
+                     <FormField
+                        control={form.control}
+                        name="phone"
+                        render={({ field }) => (
+                        <FormItem>
+                            <FormLabel>{t('profile.phoneLabel')}</FormLabel>
+                            <FormControl>
+                            <Input placeholder={t('profile.phonePlaceholder')} {...field} value={field.value ?? ''} />
+                            </FormControl>
+                            <FormMessage />
+                        </FormItem>
+                        )}
+                    />
+                </div>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                 <FormField
                     control={form.control}

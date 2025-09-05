@@ -25,7 +25,13 @@ export type User = {
   type: 'tourist' | 'provider';
   photoURL?: string;
   fullName?: string;
-  address?: string;
+  street?: string;
+  streetNumber?: string;
+  city?: string;
+  province?: string;
+  postalCode?: string;
+  country?: string;
+  phone?: string;
   age?: number;
   maritalStatus?: 'single' | 'married' | 'other' | '';
   preferences?: string;
