@@ -1,0 +1,88 @@
+import type { Activity } from './types';
+
+export const activities: Activity[] = [
+  {
+    id: '1',
+    title: 'Surfing Lessons at Playa Grande',
+    shortDescription: 'Catch the waves with professional instructors.',
+    longDescription:
+      'Whether you are a beginner or looking to improve your skills, our certified instructors at Playa Grande will provide you with a safe and fun surfing experience. All equipment is included.',
+    image: 'https://picsum.photos/600/400',
+    imageHint: 'surfing beach',
+    location: 'Playa Grande, Mar del Plata',
+    price: 50,
+    schedule: 'Daily, 9:00 AM - 5:00 PM',
+    provider: 'Ocean Surf School',
+    category: 'Adventure',
+  },
+  {
+    id: '2',
+    title: 'Historic Port Walking Tour',
+    shortDescription: 'Discover the heart of Mar del Plata’s fishing industry.',
+    longDescription:
+      'Join us for a guided walk through the vibrant and bustling port of Mar del Plata. Learn about its history, see the sea lions colony, and taste fresh seafood at a local eatery.',
+    image: 'https://picsum.photos/600/400',
+    imageHint: 'fishing port',
+    location: 'Mar del Plata Port',
+    price: 25,
+    schedule: 'Tuesdays & Thursdays, 10:00 AM',
+    provider: 'MDQ History Guides',
+    category: 'Culture',
+  },
+  {
+    id: '3',
+    title: 'Sierra de los Padres Day Trip',
+    shortDescription: 'A relaxing escape to the serene countryside.',
+    longDescription:
+      'Escape the city for a day and enjoy the picturesque landscapes of Sierra de los Padres. We will visit the Gruta de los Pañuelos, enjoy a traditional Argentine asado, and have time for leisurely walks.',
+    image: 'https://picsum.photos/600/400',
+    imageHint: 'green hills',
+    location: 'Sierra de los Padres',
+    price: 80,
+    schedule: 'Saturdays, 9:00 AM - 6:00 PM',
+    provider: 'Pampas Tours',
+    category: 'Nature',
+  },
+  {
+    id: '4',
+    title: 'Gastronomic Tour: Local Flavors',
+    shortDescription: 'Taste the best of Mar del Plata’s cuisine.',
+    longDescription:
+      'A culinary journey through the city’s best spots. This tour includes visits to a craft beer brewery, a traditional alfajor factory, and a dinner at a top-rated seafood restaurant.',
+    image: 'https://picsum.photos/600/400',
+    imageHint: 'delicious food',
+    location: 'Various locations',
+    price: 120,
+    schedule: 'Fridays, 6:00 PM',
+    provider: 'Foodie Adventures',
+    category: 'Food',
+  },
+  {
+    id: '5',
+    title: 'Coastal Kayaking Adventure',
+    shortDescription: 'Explore the coastline from a unique perspective.',
+    longDescription:
+      'Paddle along the beautiful cliffs and beaches of Mar del Plata. This guided kayak tour is suitable for all levels and offers a chance to see the city’s skyline from the water.',
+    image: 'https://picsum.photos/600/400',
+    imageHint: 'kayaking ocean',
+    location: 'Playa Varese',
+    price: 60,
+    schedule: 'Daily, 10:00 AM & 3:00 PM',
+    provider: 'Atlantic Paddlers',
+    category: 'Adventure',
+  },
+  {
+    id: '6',
+    title: 'Torreón del Monje Visit',
+    shortDescription: 'Step into a fairytale castle by the sea.',
+    longDescription:
+      'Explore the iconic Torreón del Monje, a gothic-style castle with panoramic ocean views. Learn about its legends and enjoy a coffee at its exclusive seaside confitería.',
+    image: 'https://picsum.photos/600/400',
+    imageHint: 'historic castle',
+    location: 'Paseo Jesús de Galíndez',
+    price: 15,
+    schedule: 'Daily, 10:00 AM - 8:00 PM',
+    provider: 'Torreón del Monje',
+    category: 'Culture',
+  },
+];
