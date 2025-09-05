@@ -3,7 +3,6 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
-
 import { Button } from '@/components/ui/button';
 import {
   Form,
@@ -58,12 +57,12 @@ export default function ProfilePage() {
    const form = useForm<ProfileFormValues>({
     resolver: zodResolver(profileFormSchema),
     defaultValues: {
-      fullName: '',
-      address: '',
-      age: '',
-      maritalStatus: '',
-      preferences: '',
-      photoURL: '',
+      fullName: user?.fullName || user?.name || '',
+      address: user?.address || '',
+      age: user?.age || '',
+      maritalStatus: user?.maritalStatus || '',
+      preferences: user?.preferences || '',
+      photoURL: user?.photoURL || '',
     },
   });
 
@@ -110,7 +109,7 @@ export default function ProfilePage() {
         const uploadResult = await uploadBytes(storageRef, file);
         const downloadURL = await getDownloadURL(uploadResult.ref);
 
-        form.setValue('photoURL', downloadURL, { shouldDirty: true });
+        form.setValue('photoURL', downloadURL, { shouldDirty: true }); 
 
         toast({
             title: t('profile.uploadSuccessTitle'),
@@ -124,8 +123,6 @@ export default function ProfilePage() {
             title: t('profile.uploadErrorTitle'),
             description: (error as Error).message,
         });
-        // Revert preview if upload fails
-        form.setValue('photoURL', user.photoURL || '', { shouldDirty: false });
     } finally {
         setIsUploading(false);
     }
@@ -174,7 +171,7 @@ export default function ProfilePage() {
   }
   
   if (isLoading || !user) {
-    return <div className="container mx-auto px-4 py-8">{t('profile.loading')}</div>
+    return <div className="container mx-auto px-4 py-8 flex items-center justify-center"><p>{t('profile.loading')}</p></div>
   }
 
   return (
@@ -189,7 +186,7 @@ export default function ProfilePage() {
             <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
               <div className="flex items-center gap-4">
                    <Avatar className="h-20 w-20">
-                    <AvatarImage src={watchedPhotoUrl || undefined} alt={user.name} />
+                    <AvatarImage src={watchedPhotoUrl || undefined} alt={user.name || ''} />
                     <AvatarFallback>
                         <UserIcon className="h-10 w-10" />
                     </AvatarFallback>
@@ -258,7 +255,7 @@ export default function ProfilePage() {
                     render={({ field }) => (
                     <FormItem>
                         <FormLabel>{t('profile.maritalStatusLabel')}</FormLabel>
-                        <Select onValueChange={field.onChange} value={field.value || ''}>
+                        <Select onValueChange={field.onChange} defaultValue={field.value}>
                         <FormControl>
                             <SelectTrigger>
                             <SelectValue placeholder={t('profile.maritalStatusPlaceholder')} />
