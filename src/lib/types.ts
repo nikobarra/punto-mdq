@@ -1,13 +1,18 @@
+export type LocalizedString = {
+  en: string;
+  es: string;
+}
+
 export type Activity = {
   id: string;
-  title: string;
-  shortDescription: string;
-  longDescription: string;
+  title: LocalizedString;
+  shortDescription: LocalizedString;
+  longDescription: LocalizedString;
   image: string;
   imageHint: string;
   location: string;
   price: number;
-  schedule: string;
+  schedule: LocalizedString;
   provider: string;
   category: string;
 };

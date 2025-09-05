@@ -15,11 +15,13 @@ import { useAuth } from '@/hooks/use-auth';
 import Link from 'next/link';
 import { useState, type FormEvent } from 'react';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
+import { useI18n } from '@/hooks/use-i18n';
 
 export default function LoginPage() {
   const { login } = useAuth();
   const [email, setEmail] = useState('tourist@example.com');
   const [role, setRole] = useState<'tourist' | 'provider'>('tourist');
+  const { t } = useI18n();
 
   const handleSubmit = (event: FormEvent) => {
     event.preventDefault();
@@ -36,15 +38,15 @@ export default function LoginPage() {
     <div className="flex min-h-[calc(100vh-4rem)] items-center justify-center p-4">
       <Card className="w-full max-w-sm">
         <CardHeader>
-          <CardTitle className="text-2xl font-headline">Login</CardTitle>
+          <CardTitle className="text-2xl font-headline">{t('login.title')}</CardTitle>
           <CardDescription>
-            Enter your email below to login to your account. For this demo, no password is required.
+            {t('login.description')}
           </CardDescription>
         </CardHeader>
         <form onSubmit={handleSubmit}>
           <CardContent className="grid gap-4">
             <div className="grid gap-2">
-              <Label htmlFor="email">Email</Label>
+              <Label htmlFor="email">{t('login.emailLabel')}</Label>
               <Input
                 id="email"
                 type="email"
@@ -55,30 +57,30 @@ export default function LoginPage() {
               />
             </div>
             <div className="grid gap-2">
-              <Label>Role</Label>
+              <Label>{t('login.roleLabel')}</Label>
                <RadioGroup defaultValue="tourist" onValueChange={(value: 'tourist' | 'provider') => {
                  setRole(value);
                  setEmail(value === 'tourist' ? 'tourist@example.com' : 'provider@example.com');
                }}>
                 <div className="flex items-center space-x-2">
                   <RadioGroupItem value="tourist" id="tourist" />
-                  <Label htmlFor="tourist">Tourist</Label>
+                  <Label htmlFor="tourist">{t('login.touristRole')}</Label>
                 </div>
                 <div className="flex items-center space-x-2">
                   <RadioGroupItem value="provider" id="provider" />
-                  <Label htmlFor="provider">Provider</Label>
+                  <Label htmlFor="provider">{t('login.providerRole')}</Label>
                 </div>
               </RadioGroup>
             </div>
           </CardContent>
           <CardFooter className="flex flex-col gap-4">
             <Button className="w-full" type="submit">
-              Sign in
+              {t('login.signInButton')}
             </Button>
             <div className="text-sm text-muted-foreground">
-              Don't have an account?{' '}
+              {t('login.signupPrompt')}{' '}
               <Link href="/signup" className="underline hover:text-primary">
-                Sign up
+                {t('login.signupLink')}
               </Link>
             </div>
           </CardFooter>
