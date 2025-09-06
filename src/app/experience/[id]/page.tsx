@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import { doc, getDoc, GeoPoint } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import type { Experience } from '@/lib/types';
@@ -11,12 +11,18 @@ import { Badge } from '@/components/ui/badge';
 import { Clock, MapPin, DollarSign, Star } from 'lucide-react';
 import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from '@/components/ui/carousel';
 import Image from 'next/image';
+import Autoplay from 'embla-carousel-autoplay';
+
 
 export default function ExperienceDetailPage() {
   const { id } = useParams();
   const { t, language } = useI18n();
   const [experience, setExperience] = useState<Experience | null>(null);
   const [loading, setLoading] = useState(true);
+
+   const plugin = useRef(
+    Autoplay({ delay: 2000, stopOnInteraction: true })
+  );
 
   useEffect(() => {
     if (!id) return;
@@ -109,7 +115,12 @@ export default function ExperienceDetailPage() {
         </div>
       </div>
 
-      <Carousel className="w-full mb-8">
+      <Carousel 
+        plugins={[plugin.current]}
+        className="w-full mb-8"
+        onMouseEnter={plugin.current.stop}
+        onMouseLeave={plugin.current.reset}
+      >
         <CarouselContent>
           {experience.imagenes.map((img, index) => (
             <CarouselItem key={index}>
