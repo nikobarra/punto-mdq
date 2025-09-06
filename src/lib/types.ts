@@ -1,6 +1,7 @@
 
 
 
+
 export type LocalizedString = {
   en: string;
   es: string;
@@ -69,4 +70,22 @@ export type Booking = {
 
 export type BookingWithExperience = Booking & {
     experience?: Experience;
+};
+
+// Types for location API
+export type Country = {
+  id: number;
+  name: string;
+  iso2: string;
+};
+
+export type State = {
+  id: number;
+  name: string;
+  iso2: string;
+};
+
+export type City = {
+  id: number;
+  name: string;
 };

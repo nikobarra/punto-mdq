@@ -32,30 +32,9 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useState, useRef, useMemo } from 'react';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import { User as UserIcon, Loader2 } from 'lucide-react';
-import type { User } from '@/lib/types';
+import type { User, Country, State, City } from '@/lib/types';
 import { uploadAvatar } from '@/lib/cloudinary';
-
-// Hardcoded location data for dependent dropdowns
-const locationData: Record<string, Record<string, string[]>> = {
-  'ARGENTINA': {
-    'BUENOS AIRES': ['MAR DEL PLATA', 'BUENOS AIRES'],
-    'CORDOBA': ['CORDOBA', 'VILLA CARLOS PAZ'],
-  },
-  'USA': {
-    'CALIFORNIA': ['SAN FRANCISCO', 'LOS ANGELES'],
-    'NEW YORK': ['NEW YORK CITY', 'ALBANY']
-  },
-  'BRASIL': {
-    'RIO DE JANEIRO': ['RIO DE JANEIRO', 'NITEROI'],
-    'SAO PAULO': ['SAO PAULO', 'CAMPINAS']
-  },
-  'ESPAÑA': {
-    'MADRID': ['MADRID'],
-    'CATALUÑA': ['BARCELONA']
-  }
-};
-
-const countries = Object.keys(locationData);
+import { getCountries, getStates, getCities } from '@/lib/location-actions';
 
 const profileFormSchema = z.object({
   fullName: z.string().min(2, 'Full name must be at least 2 characters.').optional(),
@@ -85,10 +64,17 @@ export default function ProfilePage() {
   const [isFormReady, setIsFormReady] = useState(false);
 
   // State for dependent dropdowns
-  const [selectedCountry, setSelectedCountry] = useState<string | undefined>(undefined);
-  const [selectedProvince, setSelectedProvince] = useState<string | undefined>(undefined);
-  const [provinces, setProvinces] = useState<string[]>([]);
-  const [cities, setCities] = useState<string[]>([]);
+  const [countries, setCountries] = useState<Country[]>([]);
+  const [states, setStates] = useState<State[]>([]);
+  const [cities, setCities] = useState<City[]>([]);
+  
+  const [countryId, setCountryId] = useState<string | null>(null);
+  const [stateId, setStateId] = useState<string | null>(null);
+  
+  const [isLoadingCountries, setIsLoadingCountries] = useState(false);
+  const [isLoadingStates, setIsLoadingStates] = useState(false);
+  const [isLoadingCities, setIsLoadingCities] = useState(false);
+
 
   const form = useForm<ProfileFormValues>({
     resolver: zodResolver(profileFormSchema),
@@ -115,10 +101,25 @@ export default function ProfilePage() {
       router.push('/login');
     }
   }, [isLoading, isAuthenticated, router]);
-  
-  // Effect to populate form and dropdown states when user data is available
+
+  // Fetch countries on component mount
   useEffect(() => {
-    if (user) {
+    const fetchCountries = async () => {
+      setIsLoadingCountries(true);
+      const result = await getCountries();
+      if (result.success && result.data) {
+        setCountries(result.data);
+      } else {
+        toast({ variant: 'destructive', title: 'Error', description: 'Could not load countries.'})
+      }
+      setIsLoadingCountries(false);
+    }
+    fetchCountries();
+  }, [toast]);
+  
+  // Effect to populate form when user data is available
+  useEffect(() => {
+    if (user && countries.length > 0) {
         form.reset({
           fullName: user.fullName || user.name || '',
           street: user.street || '',
@@ -135,41 +136,69 @@ export default function ProfilePage() {
           photoURL: user.photoURL || '',
         });
 
-        if (user.country) {
-          setSelectedCountry(user.country);
-          setProvinces(Object.keys(locationData[user.country] || {}));
-        }
-         if (user.province && user.country) {
-          setSelectedProvince(user.province);
-          setCities(locationData[user.country]?.[user.province] || []);
+        // Pre-select country and fetch states if country is set
+        const userCountry = countries.find(c => c.name === user.country);
+        if (userCountry) {
+            setCountryId(String(userCountry.id));
         }
 
         setIsFormReady(true);
     }
-  }, [user, form.reset]);
+  }, [user, countries, form.reset]);
   
-  // Effect for handling country change
+  // Effect for handling country change -> fetch states
   useEffect(() => {
-    if (selectedCountry) {
-        setProvinces(Object.keys(locationData[selectedCountry] || {}));
-        setSelectedProvince(undefined); // Reset province
-        setCities([]); // Reset cities
-        form.setValue('province', ''); // Clear form value
-        form.setValue('city', ''); // Clear form value
-    } else {
-        setProvinces([]);
-    }
-  }, [selectedCountry, form]);
+    const fetchStates = async () => {
+        if (countryId) {
+            setIsLoadingStates(true);
+            setStates([]);
+            setCities([]);
+            form.setValue('province', '');
+            form.setValue('city', '');
 
-  // Effect for handling province change
-  useEffect(() => {
-    if (selectedCountry && selectedProvince) {
-        setCities(locationData[selectedCountry]?.[selectedProvince] || []);
-        form.setValue('city', ''); // Clear form value
-    } else {
-        setCities([]);
+            const result = await getStates(countryId);
+            if (result.success && result.data) {
+                setStates(result.data);
+                
+                // Pre-select state if available in user data
+                const userState = result.data.find(s => s.name === user?.province);
+                if (userState) {
+                    setStateId(String(userState.id));
+                }
+
+            } else {
+                toast({ variant: 'destructive', title: 'Error', description: 'Could not load states for the selected country.'});
+            }
+            setIsLoadingStates(false);
+        }
     }
-  }, [selectedProvince, selectedCountry, form]);
+    fetchStates();
+  }, [countryId, form, toast, user?.province]);
+
+  // Effect for handling state change -> fetch cities
+  useEffect(() => {
+    const fetchCities = async () => {
+        if (stateId) {
+            setIsLoadingCities(true);
+            setCities([]);
+            form.setValue('city', '');
+            const result = await getCities(stateId);
+            if (result.success && result.data) {
+                setCities(result.data);
+
+                 // Pre-select city if available
+                 if (user?.city && result.data.some(c => c.name === user.city)) {
+                    form.setValue('city', user.city);
+                }
+
+            } else {
+                toast({ variant: 'destructive', title: 'Error', description: 'Could not load cities for the selected state.'});
+            }
+            setIsLoadingCities(false);
+        }
+    }
+    fetchCities();
+  }, [stateId, form, toast, user?.city]);
 
 
   const handleAvatarChange = async (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -231,12 +260,12 @@ export default function ProfilePage() {
 
   const normalizeText = (text?: string): string | undefined => {
     if (!text) return undefined;
-    return text.trim().replace(/[^a-zA-Z0-9\s]/g, '').replace(/\s+/g, ' ').toUpperCase();
+    return text.trim().replace(/[^a-zA-Z0-9\\s]/g, '').replace(/\\s+/g, ' ').toUpperCase();
   }
 
   const normalizePhone = (phone?: string): string | undefined => {
     if (!phone) return undefined;
-    return phone.replace(/\D/g, '');
+    return phone.replace(/\\D/g, '');
   }
 
 
@@ -400,21 +429,26 @@ export default function ProfilePage() {
                         render={({ field }) => (
                           <FormItem>
                             <FormLabel>{t('profile.countryLabel')}</FormLabel>
-                            <Select 
+                            <Select
+                              value={field.value}
                               onValueChange={(value) => {
                                 field.onChange(value);
-                                setSelectedCountry(value);
-                              }} 
-                              value={field.value} 
-                              defaultValue={field.value}
+                                const selectedCountry = countries.find(c => c.name === value);
+                                setCountryId(selectedCountry ? String(selectedCountry.id) : null);
+                              }}
+                              disabled={isLoadingCountries}
                             >
                               <FormControl>
                                 <SelectTrigger>
-                                  <SelectValue placeholder={t('profile.countryPlaceholder')} />
+                                  <SelectValue placeholder={isLoadingCountries ? 'Loading...' : t('profile.countryPlaceholder')} />
                                 </SelectTrigger>
                               </FormControl>
                               <SelectContent>
-                                {countries.map((country) => <SelectItem key={country} value={country} className="capitalize">{country.toLowerCase()}</SelectItem>)}
+                                {countries.map((country) => (
+                                  <SelectItem key={country.id} value={country.name}>
+                                    {country.name}
+                                  </SelectItem>
+                                ))}
                               </SelectContent>
                             </Select>
                             <FormMessage />
@@ -422,58 +456,65 @@ export default function ProfilePage() {
                         )}
                       />
                        <FormField
-                      control={form.control}
-                      name="province"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>{t('profile.provinceLabel')}</FormLabel>
-                           <Select 
-                              onValueChange={(value) => {
+                        control={form.control}
+                        name="province"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>{t('profile.provinceLabel')}</FormLabel>
+                            <Select
+                               value={field.value}
+                               onValueChange={(value) => {
                                 field.onChange(value)
-                                setSelectedProvince(value)
-                              }}
-                              value={field.value} 
-                              defaultValue={field.value}
-                              disabled={!selectedCountry}
+                                const selectedState = states.find(s => s.name === value);
+                                setStateId(selectedState ? String(selectedState.id) : null);
+                               }}
+                               disabled={!countryId || isLoadingStates}
                             >
-                            <FormControl>
-                              <SelectTrigger>
-                                <SelectValue placeholder={t('profile.provincePlaceholder')} />
-                              </SelectTrigger>
-                            </FormControl>
-                            <SelectContent>
-                               {provinces.map((province) => <SelectItem key={province} value={province} className="capitalize">{province.toLowerCase()}</SelectItem>)}
-                            </SelectContent>
-                          </Select>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                    <FormField
-                      control={form.control}
-                      name="city"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>{t('profile.cityLabel')}</FormLabel>
-                          <Select 
-                            onValueChange={field.onChange} 
-                            value={field.value} 
-                            defaultValue={field.value}
-                            disabled={!selectedProvince}
-                           >
-                            <FormControl>
-                              <SelectTrigger>
-                                <SelectValue placeholder={t('profile.cityPlaceholder')} />
-                              </SelectTrigger>
-                            </FormControl>
-                            <SelectContent>
-                              {cities.map((city) => <SelectItem key={city} value={city} className="capitalize">{city.toLowerCase()}</SelectItem>)}
-                            </SelectContent>
-                          </Select>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
+                              <FormControl>
+                                <SelectTrigger>
+                                  <SelectValue placeholder={isLoadingStates ? 'Loading...' : t('profile.provincePlaceholder')} />
+                                </SelectTrigger>
+                              </FormControl>
+                              <SelectContent>
+                                {states.map((state) => (
+                                    <SelectItem key={state.id} value={state.name}>
+                                      {state.name}
+                                    </SelectItem>
+                                ))}
+                              </SelectContent>
+                            </Select>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                      <FormField
+                        control={form.control}
+                        name="city"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>{t('profile.cityLabel')}</FormLabel>
+                            <Select 
+                                onValueChange={field.onChange} 
+                                value={field.value} 
+                                disabled={!stateId || isLoadingCities}
+                            >
+                              <FormControl>
+                                <SelectTrigger>
+                                  <SelectValue placeholder={isLoadingCities ? 'Loading...' : t('profile.cityPlaceholder')} />
+                                </SelectTrigger>
+                              </FormControl>
+                              <SelectContent>
+                                {cities.map((city) => (
+                                  <SelectItem key={city.id} value={city.name}>
+                                    {city.name}
+                                  </SelectItem>
+                                ))}
+                              </SelectContent>
+                            </Select>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
                 </div>
                  <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                      <FormField
@@ -568,5 +609,3 @@ export default function ProfilePage() {
     </div>
   );
 }
-
-    
