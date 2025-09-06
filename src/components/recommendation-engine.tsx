@@ -17,10 +17,12 @@ import { Wand2, Loader2 } from 'lucide-react';
 import { Alert, AlertDescription, AlertTitle } from './ui/alert';
 import { useToast } from '@/hooks/use-toast';
 import { useI18n } from '@/hooks/use-i18n';
+import { Badge } from './ui/badge';
 
 export function RecommendationEngine() {
   const [isPending, startTransition] = useTransition();
   const [recommendations, setRecommendations] = useState('');
+  const [categories, setCategories] = useState<string[]>([]);
   const [open, setOpen] = useState(false);
   const { toast } = useToast();
   const { t } = useI18n();
@@ -34,11 +36,23 @@ export function RecommendationEngine() {
           description: result.error,
           variant: 'destructive',
         });
+        setRecommendations('');
+        setCategories([]);
       } else {
         setRecommendations(result.recommendations || '');
+        setCategories(result.categories || []);
       }
     });
   };
+
+  const handleOpenChange = (isOpen: boolean) => {
+    if (!isOpen) {
+        // Reset state when closing the dialog
+        setRecommendations('');
+        setCategories([]);
+    }
+    setOpen(isOpen);
+  }
 
   return (
     <section className="bg-card py-12 my-16 rounded-lg shadow-sm border">
@@ -48,7 +62,7 @@ export function RecommendationEngine() {
         <p className="mt-2 text-muted-foreground max-w-xl mx-auto">
           {t('recommendationEngine.description')}
         </p>
-        <Dialog open={open} onOpenChange={setOpen}>
+        <Dialog open={open} onOpenChange={handleOpenChange}>
           <DialogTrigger asChild>
             <Button size="lg" className="mt-6">
               <Wand2 className="mr-2 h-5 w-5" />
@@ -79,6 +93,15 @@ export function RecommendationEngine() {
                   <AlertDescription className="whitespace-pre-wrap font-sans">
                     {recommendations}
                   </AlertDescription>
+                  {categories.length > 0 && (
+                    <div className="mt-4 flex flex-wrap gap-2">
+                      {categories.map((category, index) => (
+                         <Badge key={index} variant="secondary">
+                           {t(`categories.${category.toLowerCase()}`)}
+                         </Badge>
+                      ))}
+                    </div>
+                  )}
                 </Alert>
               )}
               <DialogFooter className="mt-4">

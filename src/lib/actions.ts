@@ -36,7 +36,12 @@ export async function getRecommendations(formData: FormData) {
       availableActivities,
     });
 
-    return { recommendations: result.recommendations };
+    // This is where we would log the event to an analytics service.
+    // For this example, we'll log it to the console.
+    // In a production environment, this log can be ingested by a service like Google Analytics for Firebase.
+    console.log(`[Analytics Event] Name: recomendacion_categoria, Parameters: { categories: "${result.categories.join(',')}" }`);
+
+    return { recommendations: result.recommendations, categories: result.categories };
   } catch (error) {
     console.error(error);
     return { error: 'Failed to get recommendations. Please try again.' };

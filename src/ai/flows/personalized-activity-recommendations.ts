@@ -22,7 +22,7 @@ const PersonalizedActivityRecommendationsInputSchema = z.object({
     .describe('A summary of the user past behavior and activity history.'),
   availableActivities: z
     .string()
-    .describe('A list of available activities and their descriptions.'),
+    .describe('A list of available activities and their descriptions, including their categories.'),
 });
 
 export type PersonalizedActivityRecommendationsInput =
@@ -31,7 +31,8 @@ export type PersonalizedActivityRecommendationsInput =
 const PersonalizedActivityRecommendationsOutputSchema = z.object({
   recommendations: z
     .string()
-    .describe('A list of personalized activity recommendations.'),
+    .describe('A list of personalized activity recommendations in a friendly, conversational text.'),
+  categories: z.array(z.string()).describe('An array of a few category names that best match the recommendations provided.'),
 });
 
 export type PersonalizedActivityRecommendationsOutput =
@@ -51,16 +52,21 @@ const prompt = ai.definePrompt({
   output: {
     schema: PersonalizedActivityRecommendationsOutputSchema,
   },
-  prompt: `You are a personalized activity recommendation expert for tourists.
+  prompt: `You are a personalized activity recommendation expert for tourists in Mar del Plata.
 
-  Based on the user's preferences, past behavior, and available activities, provide a list of personalized activity recommendations.
+  Based on the user's preferences, past behavior, and the provided list of available activities, you will provide a list of personalized activity recommendations.
 
   User Preferences: {{{userPreferences}}}
   Past Behavior: {{{pastBehavior}}}
   Available Activities: {{{availableActivities}}}
 
-  Provide recommendations that the user is likely to enjoy.
-  `, // Ensure to end the prompt with a newline
+  1. First, analyze all the inputs to understand what the user is looking for.
+  2. Second, select a few activities from the list that are the best fit.
+  3. Third, write a friendly and concise paragraph recommending these activities to the user. This text will be the value for the 'recommendations' field.
+  4. Fourth, from the activities you chose, identify the most relevant categories (e.g., Adventure, Food, Culture). Populate the 'categories' array with these category names.
+  
+  Provide a response in the specified JSON format.
+  `, 
 });
 
 const personalizedActivityRecommendationsFlow = ai.defineFlow(
