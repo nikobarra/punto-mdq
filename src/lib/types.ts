@@ -2,6 +2,7 @@
 
 
 
+
 export type LocalizedString = {
   en: string;
   es: string;
@@ -72,20 +73,23 @@ export type BookingWithExperience = Booking & {
     experience?: Experience;
 };
 
-// Types for location API
+// Types for location data (from Firestore now)
 export type Country = {
-  id: number;
+  id: string; // Firestore document ID
   name: string;
   iso2: string;
 };
 
 export type State = {
-  id: number;
+  id: string; // Firestore document ID
   name: string;
   iso2: string;
+  countryId: string;
 };
 
 export type City = {
-  id: number;
+  id: string; // Firestore document ID
   name: string;
+  stateId: string;
+  countryId: string;
 };
