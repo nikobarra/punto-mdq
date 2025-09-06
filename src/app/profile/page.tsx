@@ -464,7 +464,7 @@ export default function ProfilePage() {
                             <FormControl>
                               <SelectTrigger>
                                 <SelectValue placeholder={t('profile.cityPlaceholder')} />
-                              </Trigger>
+                              </SelectTrigger>
                             </FormControl>
                             <SelectContent>
                               {cities.map((city) => <SelectItem key={city} value={city} className="capitalize">{city.toLowerCase()}</SelectItem>)}
