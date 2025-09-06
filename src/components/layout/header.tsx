@@ -36,12 +36,14 @@ export function Header() {
           </span>
         </Link>
         <nav className="flex items-center gap-6 text-sm font-medium">
-          <Link
-            href="/#activities"
-            className="transition-colors hover:text-foreground/80 text-foreground/60"
-          >
-            {t('header.activities')}
-          </Link>
+          {isAuthenticated && (
+            <Link
+              href="/#activities"
+              className="transition-colors hover:text-foreground/80 text-foreground/60"
+            >
+              {t('header.activities')}
+            </Link>
+          )}
           {isAuthenticated && user?.type === 'provider' && (
              <Link
              href="/provider"
