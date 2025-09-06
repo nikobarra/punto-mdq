@@ -18,9 +18,6 @@ function initializeAdminApp(): App {
     return a[0];
   }
 
-  // This is a workaround for the cloud environment.
-  // In a real production backend, you would load this from a secure secret manager.
-  // The user should be advised to set these environment variables.
   const serviceAccount = {
     projectId: process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID!,
     clientEmail: process.env.FIREBASE_CLIENT_EMAIL!,
@@ -61,6 +58,12 @@ async function seedUserAndGetId(auth: any, db: any, userData: any): Promise<stri
 
 // The server action to be called from the temporary seeding page
 export async function seedDatabase() {
+  if (!process.env.FIREBASE_CLIENT_EMAIL || !process.env.FIREBASE_PRIVATE_KEY_B64) {
+    const message = "Seeding failed: Firebase Admin credentials are not configured. Please set FIREBASE_CLIENT_EMAIL and FIREBASE_PRIVATE_KEY_B64 as server-side environment variables.";
+    console.error(message);
+    return { success: false, message };
+  }
+
   try {
     const adminApp = initializeAdminApp();
     const auth = getAuth(adminApp);
