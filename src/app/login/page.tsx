@@ -1,3 +1,4 @@
+
 'use client';
 
 import { Button } from '@/components/ui/button';
@@ -21,8 +22,8 @@ import { useToast } from '@/hooks/use-toast';
 import { useRouter } from 'next/navigation';
 
 export default function LoginPage() {
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('password');
+  const [email, setEmail] = useState('carlos.gomez@example.com');
+  const [password, setPassword] = useState('password123');
   const [role, setRole] = useState<'tourist' | 'provider'>('tourist');
   const { t } = useI18n();
   const { toast } = useToast();
@@ -85,8 +86,10 @@ export default function LoginPage() {
                  setRole(value);
                  if (value === 'tourist') {
                     setEmail('carlos.gomez@example.com');
+                    setPassword('password123');
                  } else {
                     setEmail('surfexplorers@example.com');
+                    setPassword('password123');
                  }
                }}>
                 <div className="flex items-center space-x-2">
