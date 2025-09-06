@@ -24,3 +24,26 @@ export async function uploadAvatar(userId: string, dataUri: string) {
     return { success: false, error: 'Failed to upload image.' };
   }
 }
+
+export async function uploadExperienceImages(experienceId: string, dataUris: string[]) {
+  try {
+    const uploadPromises = dataUris.map((uri, index) => {
+      return cloudinary.uploader.upload(uri, {
+        folder: `experiences/${experienceId}`,
+        public_id: `image_${index}`,
+        overwrite: true,
+        transformation: [
+          { width: 1200, height: 800, crop: 'limit' }
+        ]
+      });
+    });
+
+    const results = await Promise.all(uploadPromises);
+    const urls = results.map(result => result.secure_url);
+
+    return { success: true, urls };
+  } catch (error) {
+    console.error("Cloudinary Experience Upload Error:", error);
+    return { success: false, error: 'Failed to upload experience images.' };
+  }
+}

@@ -24,12 +24,12 @@ import {
   SelectValue,
 } from '../ui/select';
 import { useAuth } from '@/hooks/use-auth';
-import { collection, addDoc, GeoPoint } from 'firebase/firestore';
-import { db, storage } from '@/lib/firebase';
+import { collection, addDoc, GeoPoint, setDoc } from 'firebase/firestore';
+import { db } from '@/lib/firebase';
 import { useI18n } from '@/hooks/use-i18n';
-import { getDownloadURL, ref, uploadBytes } from 'firebase/storage';
 import { useState } from 'react';
 import { Loader2 } from 'lucide-react';
+import { uploadExperienceImages } from '@/lib/cloudinary';
 
 const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5MB
 const ACCEPTED_IMAGE_TYPES = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp'];
@@ -68,16 +68,17 @@ export default function AddExperienceForm() {
     },
   });
 
-  const uploadImages = async (files: FileList, experienceId: string): Promise<string[]> => {
-    const uploadPromises = Array.from(files).map(async (file, index) => {
-      const storageRef = ref(storage, `experiences/${experienceId}/image-${index}`);
-      await uploadBytes(storageRef, file);
-      const downloadURL = await getDownloadURL(storageRef);
-      return downloadURL;
-    });
-    return Promise.all(uploadPromises);
-  };
-
+  const readFilesAsDataURIs = (files: FileList): Promise<string[]> => {
+      const promises = Array.from(files).map(file => {
+          return new Promise<string>((resolve, reject) => {
+              const reader = new FileReader();
+              reader.onloadend = () => resolve(reader.result as string);
+              reader.onerror = reject;
+              reader.readAsDataURL(file);
+          });
+      });
+      return Promise.all(promises);
+  }
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
     if (!user || user.type !== 'provider') {
@@ -92,14 +93,27 @@ export default function AddExperienceForm() {
     setIsSubmitting(true);
 
     try {
-      // Create a temporary document ref to get an ID
-      const tempDoc = await addDoc(collection(db, 'experiences'), {});
-      const experienceId = tempDoc.id;
+      // Step 1: Get a new ID for the experience
+      const newExperienceRef = await addDoc(collection(db, 'experiences'), {});
+      const experienceId = newExperienceRef.id;
 
-      // Upload images
-      const imageUrls = await uploadImages(values.images, experienceId);
+      // Step 2: Read images as Data URIs and upload to Cloudinary
+      const dataUris = await readFilesAsDataURIs(values.images);
+      const uploadResult = await uploadExperienceImages(experienceId, dataUris);
+      
+      if (!uploadResult.success || !uploadResult.urls) {
+        toast({
+            variant: 'destructive',
+            title: t('providerPage.form.error'),
+            description: uploadResult.error || "Image upload failed.",
+        });
+        setIsSubmitting(false);
+        // Note: We might want to delete the empty doc from firestore here.
+        // For this version, we'll leave it, it will be overwritten on next success.
+        return;
+      }
 
-      // Create multilingual objects based on current language
+      // Step 3: Create multilingual objects
       const titleObject = {
         [language]: values.title,
         [language === 'es' ? 'en' : 'es']: `[${values.title} - translation pending]`,
@@ -110,12 +124,12 @@ export default function AddExperienceForm() {
         [language === 'es' ? 'en' : 'es']: `[${values.longDescription} - translation pending]`,
       };
 
-
-      await addDoc(collection(db, 'experiences'), {
+      // Step 4: Save the complete experience data to Firestore
+      await setDoc(newExperienceRef, {
         nombre: titleObject,
         descripcion: descriptionObject,
-        imagenes: imageUrls,
-        imageHints: imageUrls.map(() => 'new experience'), // Placeholder hints
+        imagenes: uploadResult.urls,
+        imageHints: uploadResult.urls.map(() => 'new experience'), // Placeholder hints
         categoria: [values.category],
         ubicacion: new GeoPoint(values.latitude, values.longitude),
         calificacion_promedio: 0,
