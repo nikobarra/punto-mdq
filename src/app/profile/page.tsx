@@ -68,9 +68,6 @@ export default function ProfilePage() {
   const [states, setStates] = useState<State[]>([]);
   const [cities, setCities] = useState<City[]>([]);
   
-  const [countryId, setCountryId] = useState<string | null>(null);
-  const [stateId, setStateId] = useState<string | null>(null);
-  
   const [isLoadingCountries, setIsLoadingCountries] = useState(false);
   const [isLoadingStates, setIsLoadingStates] = useState(false);
   const [isLoadingCities, setIsLoadingCities] = useState(false);
@@ -110,7 +107,7 @@ export default function ProfilePage() {
       if (result.success && result.data) {
         setCountries(result.data);
       } else {
-        toast({ variant: 'destructive', title: 'Error', description: 'Could not load countries.'})
+        toast({ variant: 'destructive', title: 'Error', description: result.error || 'Could not load countries.'})
       }
       setIsLoadingCountries(false);
     }
@@ -119,89 +116,80 @@ export default function ProfilePage() {
   
   // Effect to populate form when user data is available
   useEffect(() => {
-    if (user) {
+    if (user && countries.length > 0 && !isFormReady) {
         form.reset({
           fullName: user.fullName || user.name || '',
           street: user.street || '',
           streetNumber: user.streetNumber || '',
           department: user.department || '',
-          city: user.city || '',
-          province: user.province || '',
           postalCode: user.postalCode || '',
-          country: user.country || '',
           phone: user.phone || '',
           age: user.age || '',
           maritalStatus: user.maritalStatus || '',
           preferences: user.preferences || '',
           photoURL: user.photoURL || '',
+          // Location fields are set below
         });
-
-        // Pre-select country and fetch states if country is set
-        if (countries.length > 0 && user.country) {
-            const userCountry = countries.find(c => c.name === user.country);
-            if (userCountry) {
-                setCountryId(String(userCountry.id));
-            }
+        
+        const userCountry = countries.find(c => c.name === user.country);
+        if (userCountry) {
+            form.setValue('country', String(userCountry.id));
         }
 
         setIsFormReady(true);
     }
-  }, [user, countries, form]);
+  }, [user, countries, form, isFormReady]);
   
+  const watchedCountryId = form.watch('country');
+  const watchedStateId = form.watch('province');
+
   // Effect for handling country change -> fetch states
   useEffect(() => {
     const fetchStates = async () => {
-        if (countryId) {
+        if (watchedCountryId) {
             setIsLoadingStates(true);
-            setStates([]);
-            setCities([]);
-            form.setValue('province', '');
-            form.setValue('city', '');
-
-            const result = await getStates(countryId);
+            const result = await getStates(watchedCountryId);
             if (result.success && result.data) {
                 setStates(result.data);
-                
-                // Pre-select state if available in user data
-                if(user?.province) {
+                 if (user?.province && isFormReady) {
                     const userState = result.data.find(s => s.name === user.province);
                     if (userState) {
-                        setStateId(String(userState.id));
+                       form.setValue('province', String(userState.id));
                     }
                 }
             } else {
-                toast({ variant: 'destructive', title: 'Error', description: 'Could not load states for the selected country.'});
+                toast({ variant: 'destructive', title: 'Error', description: result.error || 'Could not load states.'});
+                setStates([]);
             }
             setIsLoadingStates(false);
         }
     }
     fetchStates();
-  }, [countryId, form, toast, user?.province]);
+  }, [watchedCountryId, toast, user?.province, form, isFormReady]);
 
   // Effect for handling state change -> fetch cities
   useEffect(() => {
     const fetchCities = async () => {
-        if (stateId) {
+        if (watchedStateId) {
             setIsLoadingCities(true);
-            setCities([]);
-            form.setValue('city', '');
-            const result = await getCities(stateId);
+            const result = await getCities(watchedStateId);
             if (result.success && result.data) {
                 setCities(result.data);
-
-                 // Pre-select city if available
-                 if (user?.city && result.data.some(c => c.name === user.city)) {
-                    form.setValue('city', user.city);
+                if (user?.city && isFormReady) {
+                     const userCity = result.data.find(c => c.name === user.city);
+                     if (userCity) {
+                        form.setValue('city', String(userCity.id));
+                     }
                 }
-
             } else {
-                toast({ variant: 'destructive', title: 'Error', description: 'Could not load cities for the selected state.'});
+                toast({ variant: 'destructive', title: 'Error', description: result.error || 'Could not load cities.'});
+                setCities([]);
             }
             setIsLoadingCities(false);
         }
     }
     fetchCities();
-  }, [stateId, form, toast, user?.city]);
+  }, [watchedStateId, toast, user?.city, form, isFormReady]);
 
 
   const handleAvatarChange = async (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -280,15 +268,20 @@ export default function ProfilePage() {
 
     try {
       const userRef = doc(db, 'users', user.uid);
+      
+      const selectedCountry = countries.find(c => String(c.id) === data.country);
+      const selectedState = states.find(s => String(s.id) === data.province);
+      const selectedCity = cities.find(c => String(c.id) === data.city);
+      
       const updatedData: Partial<User> = {
         fullName: normalizeText(data.fullName),
         street: normalizeText(data.street),
         streetNumber: data.streetNumber?.trim(),
         department: normalizeText(data.department),
-        city: data.city,
-        province: data.province,
+        city: selectedCity?.name,
+        province: selectedState?.name,
         postalCode: data.postalCode?.trim().toUpperCase(),
-        country: data.country,
+        country: selectedCountry?.name,
         phone: normalizePhone(data.phone),
         age: data.age ? Number(data.age) : undefined,
         maritalStatus: data.maritalStatus || undefined,
@@ -436,8 +429,10 @@ export default function ProfilePage() {
                               value={field.value}
                               onValueChange={(value) => {
                                 field.onChange(value);
-                                const selectedCountry = countries.find(c => c.name === value);
-                                setCountryId(selectedCountry ? String(selectedCountry.id) : null);
+                                form.setValue('province', '');
+                                form.setValue('city', '');
+                                setStates([]);
+                                setCities([]);
                               }}
                               disabled={isLoadingCountries}
                             >
@@ -448,7 +443,7 @@ export default function ProfilePage() {
                               </FormControl>
                               <SelectContent>
                                 {countries.map((country) => (
-                                  <SelectItem key={country.id} value={country.name}>
+                                  <SelectItem key={country.id} value={String(country.id)}>
                                     {country.name}
                                   </SelectItem>
                                 ))}
@@ -467,11 +462,11 @@ export default function ProfilePage() {
                             <Select
                                value={field.value}
                                onValueChange={(value) => {
-                                field.onChange(value)
-                                const selectedState = states.find(s => s.name === value);
-                                setStateId(selectedState ? String(selectedState.id) : null);
+                                field.onChange(value);
+                                form.setValue('city', '');
+                                setCities([]);
                                }}
-                               disabled={!countryId || isLoadingStates}
+                               disabled={!watchedCountryId || isLoadingStates}
                             >
                               <FormControl>
                                 <SelectTrigger>
@@ -480,7 +475,7 @@ export default function ProfilePage() {
                               </FormControl>
                               <SelectContent>
                                 {states.map((state) => (
-                                    <SelectItem key={state.id} value={state.name}>
+                                    <SelectItem key={state.id} value={String(state.id)}>
                                       {state.name}
                                     </SelectItem>
                                 ))}
@@ -499,7 +494,7 @@ export default function ProfilePage() {
                             <Select 
                                 onValueChange={field.onChange} 
                                 value={field.value} 
-                                disabled={!stateId || isLoadingCities}
+                                disabled={!watchedStateId || isLoadingCities}
                             >
                               <FormControl>
                                 <SelectTrigger>
@@ -508,7 +503,7 @@ export default function ProfilePage() {
                               </FormControl>
                               <SelectContent>
                                 {cities.map((city) => (
-                                  <SelectItem key={city.id} value={city.name}>
+                                  <SelectItem key={city.id} value={String(city.id)}>
                                     {city.name}
                                   </SelectItem>
                                 ))}
@@ -612,5 +607,3 @@ export default function ProfilePage() {
     </div>
   );
 }
-
-    
