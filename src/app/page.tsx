@@ -1,19 +1,22 @@
 'use client';
-import { useState, useEffect } from 'react';
-import { collection, getDocs, GeoPoint } from 'firebase/firestore';
+import { useState, useEffect, useMemo } from 'react';
+import { collection, getDocs } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import type { Experience } from '@/lib/types';
 import ActivityCard from '@/components/activity-card';
-import { RecommendationEngine } from '@/components/recommendation-engine';
-import { Button } from '@/components/ui/button';
-import Link from 'next/link';
 import { useI18n } from '@/hooks/use-i18n';
 import { Skeleton } from '@/components/ui/skeleton';
+import { Search, ListFilter, Star } from 'lucide-react';
+import { Input } from '@/components/ui/input';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
 export default function Home() {
-  const { t } = useI18n();
+  const { t, language } = useI18n();
   const [activities, setActivities] = useState<Experience[]>([]);
   const [loading, setLoading] = useState(true);
+  const [searchTerm, setSearchTerm] = useState('');
+  const [categoryFilter, setCategoryFilter] = useState('all');
+  const [ratingFilter, setRatingFilter] = useState('all');
 
   useEffect(() => {
     const fetchActivities = async () => {
@@ -34,31 +37,94 @@ export default function Home() {
     fetchActivities();
   }, []);
 
+  const getLocalized = (obj: any, key: string) => {
+    const value = obj?.[key];
+     if (typeof value === 'object' && value !== null && (value.hasOwnProperty('en') || value.hasOwnProperty('es'))) {
+       return value[language] || value['en'] || '';
+    }
+    return value || '';
+  }
+
+  const filteredActivities = useMemo(() => {
+    return activities.filter(activity => {
+      const title = getLocalized(activity, 'nombre').toLowerCase();
+      const category = activity.categoria[0].toLowerCase();
+      const rating = activity.calificacion_promedio;
+
+      const matchesSearch = title.includes(searchTerm.toLowerCase());
+      const matchesCategory = categoryFilter === 'all' || category === categoryFilter;
+      const matchesRating = ratingFilter === 'all' || rating >= Number(ratingFilter);
+      
+      return matchesSearch && matchesCategory && matchesRating;
+    });
+  }, [activities, searchTerm, categoryFilter, ratingFilter, language]);
+
+
   return (
     <div className="container mx-auto px-4 py-8">
-      <section className="text-center py-16 md:py-24">
-        <h1 className="font-headline text-4xl md:text-6xl font-bold text-primary">
-          {t('home.title')}
+      <section className="text-center py-12">
+        <h1 className="font-headline text-4xl md:text-5xl font-bold text-primary">
+          {t('home.exploreTitle')}
         </h1>
-        <p className="mt-4 text-lg md:text-xl text-muted-foreground max-w-2xl mx-auto">
-          {t('home.subtitle')}
+        <p className="mt-4 text-lg text-muted-foreground max-w-2xl mx-auto">
+          {t('home.exploreSubtitle')}
         </p>
-        <div className="mt-8 flex justify-center gap-4">
-          <Button size="lg" asChild className="bg-accent hover:bg-accent/90">
-            <Link href="#activities">{t('home.exploreButton')}</Link>
-          </Button>
-        </div>
       </section>
 
-      <RecommendationEngine />
+      <div className="bg-card p-4 md:p-6 rounded-lg border mb-8 sticky top-[70px] z-10 backdrop-blur-md bg-card/80">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 items-end">
+          <div className="lg:col-span-2">
+            <label htmlFor="search" className="block text-sm font-medium mb-1 text-muted-foreground">{t('filters.searchLabel')}</label>
+            <div className="relative">
+               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+               <Input
+                id="search"
+                type="text"
+                placeholder={t('filters.searchPlaceholder')}
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                className="pl-10"
+              />
+            </div>
+          </div>
+           <div>
+            <label htmlFor="category" className="block text-sm font-medium mb-1 text-muted-foreground">{t('filters.categoryLabel')}</label>
+            <Select value={categoryFilter} onValueChange={setCategoryFilter}>
+              <SelectTrigger id="category">
+                <ListFilter className="h-4 w-4 mr-2 text-muted-foreground" />
+                <SelectValue placeholder={t('filters.categoryPlaceholder')} />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">{t('filters.allCategories')}</SelectItem>
+                <SelectItem value="adventure">{t('categories.adventure')}</SelectItem>
+                <SelectItem value="culture">{t('categories.culture')}</SelectItem>
+                <SelectItem value="nature">{t('categories.nature')}</SelectItem>
+                <SelectItem value="food">{t('categories.food')}</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+           <div>
+            <label htmlFor="rating" className="block text-sm font-medium mb-1 text-muted-foreground">{t('filters.ratingLabel')}</label>
+             <Select value={ratingFilter} onValueChange={setRatingFilter}>
+              <SelectTrigger id="rating">
+                <Star className="h-4 w-4 mr-2 text-muted-foreground" />
+                <SelectValue placeholder={t('filters.ratingPlaceholder')} />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">{t('filters.anyRating')}</SelectItem>
+                <SelectItem value="4">{t('filters.rating4plus')}</SelectItem>
+                <SelectItem value="3">{t('filters.rating3plus')}</SelectItem>
+                <SelectItem value="2">{t('filters.rating2plus')}</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+        </div>
+      </div>
 
-      <section id="activities" className="py-16">
-        <h2 className="font-headline text-3xl md:text-4xl font-bold text-center mb-12">
-          {t('home.experiencesTitle')}
-        </h2>
+      <section id="activities" className="py-8">
         {loading ? (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {[...Array(3)].map((_, i) => (
+            {[...Array(6)].map((_, i) => (
                <div key={i} className="flex flex-col space-y-3">
                 <Skeleton className="h-[200px] w-full rounded-xl" />
                 <div className="space-y-2">
@@ -69,11 +135,19 @@ export default function Home() {
             ))}
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {activities.map((activity) => (
-              <ActivityCard key={activity.id} activity={activity} />
-            ))}
-          </div>
+          <>
+            {filteredActivities.length > 0 ? (
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                {filteredActivities.map((activity) => (
+                  <ActivityCard key={activity.id} activity={activity} />
+                ))}
+              </div>
+            ) : (
+              <div className="text-center py-16">
+                 <p className="text-muted-foreground">{t('filters.noResults')}</p>
+              </div>
+            )}
+          </>
         )}
       </section>
     </div>

@@ -1,0 +1,149 @@
+'use client';
+
+import { useEffect, useState } from 'react';
+import { doc, getDoc } from 'firebase/firestore';
+import { db } from '@/lib/firebase';
+import type { Experience } from '@/lib/types';
+import { useParams } from 'next/navigation';
+import { useI18n } from '@/hooks/use-i18n';
+import { Skeleton } from '@/components/ui/skeleton';
+import { Badge } from '@/components/ui/badge';
+import { Clock, MapPin, DollarSign, Star } from 'lucide-react';
+import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from '@/components/ui/carousel';
+import Image from 'next/image';
+
+export default function ExperienceDetailPage() {
+  const { id } = useParams();
+  const { t, language } = useI18n();
+  const [experience, setExperience] = useState<Experience | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    if (!id) return;
+
+    const fetchExperience = async () => {
+      try {
+        const docRef = doc(db, 'experiences', id as string);
+        const docSnap = await getDoc(docRef);
+
+        if (docSnap.exists()) {
+          setExperience({ id: docSnap.id, ...docSnap.data() } as Experience);
+        } else {
+          console.log('No such document!');
+        }
+      } catch (error) {
+        console.error('Error fetching experience:', error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchExperience();
+  }, [id]);
+  
+  const getLocalized = (obj: any, key: string) => {
+    const value = obj?.[key];
+     if (typeof value === 'object' && value !== null && (value.hasOwnProperty('en') || value.hasOwnProperty('es'))) {
+       return value[language] || value['en'] || '';
+    }
+    return value || '';
+  }
+
+
+  if (loading) {
+    return (
+      <div className="container mx-auto px-4 py-8">
+        <div className="flex flex-col space-y-4">
+          <Skeleton className="h-12 w-1/2" />
+          <Skeleton className="h-8 w-1/4" />
+          <Skeleton className="h-[400px] w-full rounded-lg" />
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 pt-4">
+            <div className="md:col-span-2 space-y-4">
+              <Skeleton className="h-32 w-full" />
+              <Skeleton className="h-8 w-full" />
+            </div>
+            <div className="space-y-4">
+              <Skeleton className="h-24 w-full" />
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (!experience) {
+    return (
+      <div className="container mx-auto px-4 py-8 text-center">
+        <h1 className="text-2xl font-bold">{t('experienceDetail.notFound')}</h1>
+      </div>
+    );
+  }
+  
+  const title = getLocalized(experience, 'nombre');
+  const description = getLocalized(experience, 'descripcion');
+  const schedule = getLocalized(experience, 'schedule');
+
+  return (
+    <div className="container mx-auto px-4 py-8">
+      <div className="mb-6">
+        <h1 className="font-headline text-4xl font-bold">{title}</h1>
+        <div className="flex items-center gap-4 mt-2 text-muted-foreground">
+           <Badge className="bg-primary/80 backdrop-blur-sm">
+            {t(`categories.${experience.categoria[0].toLowerCase()}`)}
+          </Badge>
+          <div className="flex items-center gap-1">
+            <Star className="h-5 w-5 text-amber-400" />
+            <span>{experience.calificacion_promedio.toFixed(1)}</span>
+          </div>
+        </div>
+      </div>
+
+      <Carousel className="w-full mb-8">
+        <CarouselContent>
+          {experience.imagenes.map((img, index) => (
+            <CarouselItem key={index}>
+              <Image
+                src={img}
+                alt={`${title} - image ${index + 1}`}
+                width={1200}
+                height={600}
+                className="w-full h-96 object-cover rounded-lg"
+                data-ai-hint={experience.imageHints[index]}
+              />
+            </CarouselItem>
+          ))}
+        </CarouselContent>
+        <CarouselPrevious className="absolute left-4 top-1/2 -translate-y-1/2" />
+        <CarouselNext className="absolute right-4 top-1/2 -translate-y-1/2" />
+      </Carousel>
+
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+        <div className="md:col-span-2">
+          <h2 className="text-2xl font-bold font-headline mb-4">{t('experienceDetail.about')}</h2>
+          <p className="text-muted-foreground whitespace-pre-wrap">{description}</p>
+        </div>
+        <div className="md:col-span-1">
+          <div className="bg-card p-6 rounded-lg border sticky top-24">
+            <h3 className="text-xl font-bold font-headline mb-4">{t('experienceDetail.details')}</h3>
+            <div className="space-y-3 text-sm">
+              <div className="flex items-center">
+                <MapPin className="h-4 w-4 mr-3 text-primary" />
+                <span>{`${experience.ubicacion.latitude.toFixed(4)}, ${experience.ubicacion.longitude.toFixed(4)}`}</span>
+              </div>
+              <div className="flex items-center">
+                <Clock className="h-4 w-4 mr-3 text-primary" />
+                <span>{schedule}</span>
+              </div>
+              <div className="flex items-center">
+                <DollarSign className="h-4 w-4 mr-3 text-primary" />
+                <span className="font-bold text-base">{experience.price.toFixed(2)} USD</span>
+                <span className="text-muted-foreground ml-1.5">{t('activityCard.perPerson')}</span>
+              </div>
+               <p className="text-xs text-muted-foreground pt-4">{t('activityCard.providedBy')}: {experience.providerName}</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

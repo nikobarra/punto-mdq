@@ -16,6 +16,8 @@ export type Experience = {
   calificacion_promedio: number;
   providerId: string;
   providerName: string;
+  price: number;
+  schedule: LocalizedString;
 };
 
 export type User = {

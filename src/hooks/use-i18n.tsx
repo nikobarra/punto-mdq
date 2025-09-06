@@ -22,6 +22,8 @@ const translations: { [key in Language]: Translations } = {
       subtitle: "Your ultimate guide to the most exciting tours and activities in the Pearl of the Atlantic.",
       exploreButton: "Explore Activities",
       experiencesTitle: "Available Experiences",
+      exploreTitle: "Explore Experiences",
+      exploreSubtitle: "Find your next adventure in Mar del Plata. Filter by category, rating, or search by name.",
     },
     login: {
       title: "Login",
@@ -149,6 +151,25 @@ const translations: { [key in Language]: Translations } = {
       uploadErrorTitle: 'Upload Failed',
       fileSizeError: 'File is too large. Max 2MB.',
     },
+    filters: {
+      searchLabel: "Search by name",
+      searchPlaceholder: "e.g., Kayaking",
+      categoryLabel: "Category",
+      categoryPlaceholder: "Filter by category",
+      allCategories: "All Categories",
+      ratingLabel: "Rating",
+      ratingPlaceholder: "Filter by rating",
+      anyRating: "Any Rating",
+      rating4plus: "4 stars & up",
+      rating3plus: "3 stars & up",
+      rating2plus: "2 stars & up",
+      noResults: "No experiences found matching your criteria.",
+    },
+    experienceDetail: {
+      notFound: "Experience not found.",
+      about: "About this experience",
+      details: "Details",
+    }
   },
   es: {
     header: {
@@ -163,6 +184,8 @@ const translations: { [key in Language]: Translations } = {
       subtitle: "Tu guía definitiva de los tours y actividades más emocionantes en la Perla del Atlántico.",
       exploreButton: "Explorar Actividades",
       experiencesTitle: "Experiencias Disponibles",
+      exploreTitle: "Explorar Experiencias",
+      exploreSubtitle: "Encuentra tu próxima aventura en Mar del Plata. Filtra por categoría, calificación o busca por nombre.",
     },
     login: {
       title: "Iniciar Sesión",
@@ -289,6 +312,25 @@ const translations: { [key in Language]: Translations } = {
       uploadErrorTitle: 'Error al Subir',
       fileSizeError: 'El archivo es muy grande. Máximo 2MB.',
     },
+    filters: {
+      searchLabel: "Buscar por nombre",
+      searchPlaceholder: "p. ej., Kayak",
+      categoryLabel: "Categoría",
+      categoryPlaceholder: "Filtrar por categoría",
+      allCategories: "Todas las categorías",
+      ratingLabel: "Calificación",
+      ratingPlaceholder: "Filtrar por calificación",
+      anyRating: "Cualquier calificación",
+      rating4plus: "4 estrellas o más",
+      rating3plus: "3 estrellas o más",
+      rating2plus: "2 estrellas o más",
+      noResults: "No se encontraron experiencias que coincidan con tus criterios.",
+    },
+    experienceDetail: {
+      notFound: "Experiencia no encontrada.",
+      about: "Sobre esta experiencia",
+      details: "Detalles",
+    }
   }
 };
 
