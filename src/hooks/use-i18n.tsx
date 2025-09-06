@@ -79,6 +79,8 @@ const translations: { [key in Language]: Translations } = {
             title_placeholder: "e.g., Coastal Kayaking Adventure",
             description: "Full Description",
             description_placeholder: "Tell potential customers all about the experience.",
+            images: "Images",
+            images_description: "Upload one or more images for your activity (max 5MB each).",
             latitude: "Latitude",
             longitude: "Longitude",
             price: "Price (USD)",
@@ -94,6 +96,7 @@ const translations: { [key in Language]: Translations } = {
             auth_error_description: "You must be a logged-in provider to add an experience.",
             error: "Error",
             error_description: "There was a problem adding your experience.",
+            submitting: "Submitting...",
         }
     },
     recommendationEngine: {
@@ -240,6 +243,8 @@ const translations: { [key in Language]: Translations } = {
             title_placeholder: "ej., Aventura Costera en Kayak",
             description: "Descripción Completa",
             description_placeholder: "Cuenta a los clientes todo sobre la experiencia.",
+            images: "Imágenes",
+            images_description: "Sube una o más imágenes para tu actividad (máx. 5MB cada una).",
             latitude: "Latitud",
             longitude: "Longitud",
             price: "Precio (USD)",
@@ -255,6 +260,7 @@ const translations: { [key in Language]: Translations } = {
             auth_error_description: "Debes ser un proveedor autenticado para añadir una experiencia.",
             error: "Error",
             error_description: "Hubo un problema al añadir tu experiencia.",
+            submitting: "Enviando...",
         }
     },
     recommendationEngine: {

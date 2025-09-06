@@ -3,7 +3,6 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
-
 import { Button } from '@/components/ui/button';
 import {
   Form,
@@ -26,8 +25,14 @@ import {
 } from '../ui/select';
 import { useAuth } from '@/hooks/use-auth';
 import { collection, addDoc, GeoPoint } from 'firebase/firestore';
-import { db } from '@/lib/firebase';
+import { db, storage } from '@/lib/firebase';
 import { useI18n } from '@/hooks/use-i18n';
+import { getDownloadURL, ref, uploadBytes } from 'firebase/storage';
+import { useState } from 'react';
+import { Loader2 } from 'lucide-react';
+
+const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5MB
+const ACCEPTED_IMAGE_TYPES = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp'];
 
 const formSchema = z.object({
   title: z.string().min(2, { message: "Title must be at least 2 characters." }),
@@ -36,12 +41,21 @@ const formSchema = z.object({
   longitude: z.coerce.number().min(-180).max(180),
   price: z.coerce.number().min(0),
   category: z.enum(['Adventure', 'Culture', 'Nature', 'Food']),
+  images: z
+    .custom<FileList>()
+    .refine((files) => files?.length > 0, 'At least one image is required.')
+    .refine((files) => Array.from(files).every((file) => file.size <= MAX_FILE_SIZE), `Max file size is 5MB.`)
+    .refine(
+      (files) => Array.from(files).every((file) => ACCEPTED_IMAGE_TYPES.includes(file.type)),
+      '.jpg, .jpeg, .png and .webp files are accepted.'
+    ),
 });
 
 export default function AddExperienceForm() {
   const { toast } = useToast();
   const { user } = useAuth();
   const { t, language } = useI18n();
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -54,6 +68,17 @@ export default function AddExperienceForm() {
     },
   });
 
+  const uploadImages = async (files: FileList, experienceId: string): Promise<string[]> => {
+    const uploadPromises = Array.from(files).map(async (file, index) => {
+      const storageRef = ref(storage, `experiences/${experienceId}/image-${index}`);
+      await uploadBytes(storageRef, file);
+      const downloadURL = await getDownloadURL(storageRef);
+      return downloadURL;
+    });
+    return Promise.all(uploadPromises);
+  };
+
+
   async function onSubmit(values: z.infer<typeof formSchema>) {
     if (!user || user.type !== 'provider') {
       toast({
@@ -64,7 +89,16 @@ export default function AddExperienceForm() {
       return;
     }
 
+    setIsSubmitting(true);
+
     try {
+      // Create a temporary document ref to get an ID
+      const tempDoc = await addDoc(collection(db, 'experiences'), {});
+      const experienceId = tempDoc.id;
+
+      // Upload images
+      const imageUrls = await uploadImages(values.images, experienceId);
+
       // Create multilingual objects based on current language
       const titleObject = {
         [language]: values.title,
@@ -80,8 +114,8 @@ export default function AddExperienceForm() {
       await addDoc(collection(db, 'experiences'), {
         nombre: titleObject,
         descripcion: descriptionObject,
-        imagenes: ['https://picsum.photos/600/400'],
-        imageHints: ['new experience'],
+        imagenes: imageUrls,
+        imageHints: imageUrls.map(() => 'new experience'), // Placeholder hints
         categoria: [values.category],
         ubicacion: new GeoPoint(values.latitude, values.longitude),
         calificacion_promedio: 0,
@@ -103,6 +137,8 @@ export default function AddExperienceForm() {
         title: t('providerPage.form.error'),
         description: t('providerPage.form.error_description'),
       });
+    } finally {
+      setIsSubmitting(false);
     }
   }
 
@@ -139,6 +175,28 @@ export default function AddExperienceForm() {
                <FormMessage />
             </FormItem>
           )}
+        />
+        
+        <FormField
+            control={form.control}
+            name="images"
+            render={({ field }) => (
+                <FormItem>
+                    <FormLabel>{t('providerPage.form.images')}</FormLabel>
+                    <FormControl>
+                        <Input 
+                            type="file" 
+                            multiple
+                            accept="image/*"
+                            onChange={(e) => field.onChange(e.target.files)}
+                        />
+                    </FormControl>
+                    <FormDescription>
+                        {t('providerPage.form.images_description')}
+                    </FormDescription>
+                    <FormMessage />
+                </FormItem>
+            )}
         />
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
@@ -210,8 +268,9 @@ export default function AddExperienceForm() {
         </div>
 
 
-        <Button type="submit" className="bg-accent hover:bg-accent/90">
-          {t('providerPage.addExperienceButton')}
+        <Button type="submit" className="bg-accent hover:bg-accent/90" disabled={isSubmitting}>
+           {isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+           {isSubmitting ? t('providerPage.form.submitting') : t('providerPage.addExperienceButton')}
         </Button>
       </form>
     </Form>
