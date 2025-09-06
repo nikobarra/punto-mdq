@@ -2,7 +2,7 @@
 
 import { personalizedActivityRecommendations } from '@/ai/flows/personalized-activity-recommendations';
 import { db } from '@/lib/firebase';
-import { collection, getDocs } from 'firebase/firestore';
+import { collection, getDocs, GeoPoint } from 'firebase/firestore';
 import type { Experience } from './types';
 
 
@@ -18,10 +18,19 @@ export async function getRecommendations(formData: FormData) {
     const pastBehavior = 'User has previously enjoyed beach activities and cultural tours.';
 
     const querySnapshot = await getDocs(collection(db, 'experiences'));
-    const allActivities = querySnapshot.docs.map(doc => ({
-      id: doc.id,
-      ...doc.data()
-    } as Experience));
+    const allActivities = querySnapshot.docs.map(doc => {
+      const data = doc.data();
+      // Manually convert GeoPoint to a plain object
+      const ubicacion = data.ubicacion as GeoPoint;
+      return {
+        id: doc.id,
+        ...data,
+        ubicacion: {
+          latitude: ubicacion.latitude,
+          longitude: ubicacion.longitude,
+        },
+      } as Experience;
+    });
     
     // Create a simplified list for the AI prompt
     const activitiesForPrompt = allActivities.map(act => ({

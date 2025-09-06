@@ -1,8 +1,12 @@
-import type { GeoPoint } from "firebase/firestore";
 
 export type LocalizedString = {
   en: string;
   es: string;
+}
+
+export type PlainGeoPoint = {
+  latitude: number;
+  longitude: number;
 }
 
 export type Experience = {
@@ -12,7 +16,7 @@ export type Experience = {
   imagenes: string[];
   imageHints: string[];
   categoria: string[];
-  ubicacion: GeoPoint;
+  ubicacion: PlainGeoPoint;
   calificacion_promedio: number;
   providerId: string;
   providerName: string;

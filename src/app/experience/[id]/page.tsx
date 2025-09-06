@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { doc, getDoc } from 'firebase/firestore';
+import { doc, getDoc, GeoPoint } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import type { Experience } from '@/lib/types';
 import { useParams } from 'next/navigation';
@@ -27,7 +27,16 @@ export default function ExperienceDetailPage() {
         const docSnap = await getDoc(docRef);
 
         if (docSnap.exists()) {
-          setExperience({ id: docSnap.id, ...docSnap.data() } as Experience);
+          const data = docSnap.data();
+          const ubicacion = data.ubicacion as GeoPoint;
+          setExperience({ 
+            id: docSnap.id, 
+            ...data,
+            ubicacion: {
+              latitude: ubicacion.latitude,
+              longitude: ubicacion.longitude,
+            } 
+          } as Experience);
         } else {
           console.log('No such document!');
         }
