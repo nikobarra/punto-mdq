@@ -1,8 +1,9 @@
+
 "use client";
 
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 import { useRouter } from 'next/navigation';
-import { getAuth, onAuthStateChanged, signOut, User as FirebaseUser } from 'firebase/auth';
+import { onIdTokenChanged, signOut, User as FirebaseUser } from 'firebase/auth';
 import { doc, getDoc } from 'firebase/firestore';
 import { auth, db } from '@/lib/firebase';
 import type { User } from '@/lib/types';
@@ -26,21 +27,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const router = useRouter();
 
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, async (fbUser) => {
+    const unsubscribe = onIdTokenChanged(auth, async (fbUser) => {
       setFirebaseUser(fbUser);
       if (fbUser) {
-        // Fetch user profile from Firestore
+        const token = await fbUser.getIdToken();
+        document.cookie = `firebaseIdToken=${token}; path=/`;
+
         const userDocRef = doc(db, 'users', fbUser.uid);
         const userDoc = await getDoc(userDocRef);
         if (userDoc.exists()) {
           setUser({ uid: fbUser.uid, ...userDoc.data() } as User);
         } else {
-          // Handle case where user exists in Auth but not in Firestore
-          // For this MVP, we'll just clear the client-side user
            setUser(null);
         }
       } else {
         setUser(null);
+        document.cookie = 'firebaseIdToken=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT';
       }
       setIsLoading(false);
     });
@@ -51,6 +53,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const logout = () => {
     signOut(auth).then(() => {
       setUser(null);
+      // The onIdTokenChanged listener will handle cookie removal
       router.push('/');
     });
   };

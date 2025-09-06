@@ -1,5 +1,6 @@
 
 
+
 export type LocalizedString = {
   en: string;
   es: string;
@@ -63,4 +64,9 @@ export type Booking = {
   pax: number;
   totalPrice: number;
   createdAt: any; // Firestore ServerTimestamp
+  status: 'pending' | 'confirmed' | 'cancelled';
 }
+
+export type BookingWithExperience = Booking & {
+    experience?: Experience;
+};
