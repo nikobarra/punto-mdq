@@ -7,19 +7,27 @@ import { collection, writeBatch, getDocs, doc } from "firebase/firestore";
 const BASE_URL = 'https://csc.sidsworld.co.in/api';
 
 async function apiFetch(endpoint: string) {
+    let response;
     try {
-        const response = await fetch(`${BASE_URL}/${endpoint}`, {
+        response = await fetch(`${BASE_URL}/${endpoint}`, {
             headers: { 'Accept': 'application/json' },
         });
+        
         if (!response.ok) {
             throw new Error(`Failed to fetch ${endpoint}: ${response.statusText}`);
         }
-        const data = await response.json();
-        // The API might return an object with an error key instead of an array
-        if (typeof data === 'object' && !Array.isArray(data) && data.error) {
-             throw new Error(`API error for ${endpoint}: ${data.error}`);
+        
+        // Try to parse JSON, but handle cases where the body is not valid JSON (e.g., HTML error page)
+        try {
+            const data = await response.json();
+            if (typeof data === 'object' && !Array.isArray(data) && data.error) {
+                 throw new Error(`API error for ${endpoint}: ${data.error}`);
+            }
+            return data;
+        } catch (jsonError) {
+             throw new Error(`Failed to parse JSON from ${endpoint}. The API might be down or returning an invalid format.`);
         }
-        return data;
+
     } catch(error) {
         console.error(`Error in apiFetch for endpoint ${endpoint}:`, error);
         throw error; // Re-throw to be caught by the main seedLocations function
