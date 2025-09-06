@@ -1,9 +1,12 @@
+
 'use server';
 
 import { personalizedActivityRecommendations } from '@/ai/flows/personalized-activity-recommendations';
 import { db } from '@/lib/firebase';
-import { collection, getDocs, GeoPoint } from 'firebase/firestore';
+import { collection, getDocs, GeoPoint, addDoc, serverTimestamp } from 'firebase/firestore';
 import type { Experience } from './types';
+import { getAuth } from 'firebase/auth/web-extension';
+import { auth } from '@/lib/firebase';
 
 
 export async function getRecommendations(formData: FormData) {
@@ -29,6 +32,8 @@ export async function getRecommendations(formData: FormData) {
           latitude: ubicacion.latitude,
           longitude: ubicacion.longitude,
         },
+        // The schedule needs to be converted if it's not already in a serializable format.
+        // Assuming `schedule` is an array of objects that are already serializable.
       } as Experience;
     });
     
@@ -68,4 +73,41 @@ export async function getRecommendations(formData: FormData) {
     console.error(error);
     return { error: 'Failed to get recommendations. Please try again.' };
   }
+}
+
+export async function createBooking(formData: FormData) {
+    try {
+        const user = auth.currentUser;
+        if (!user) {
+            return { success: false, error: 'User not authenticated' };
+        }
+        
+        const bookingData = {
+            experienceId: formData.get('experienceId') as string,
+            experienceName: formData.get('experienceName') as string,
+            providerId: formData.get('providerId') as string,
+            userId: user.uid,
+            userName: user.displayName || 'Unknown User',
+            bookingDate: formData.get('bookingDate') as string,
+            sessionTime: formData.get('sessionTime') as string,
+            pax: Number(formData.get('pax')),
+            totalPrice: Number(formData.get('totalPrice')),
+            createdAt: serverTimestamp(),
+        };
+
+        if (!bookingData.experienceId || !bookingData.bookingDate || !bookingData.sessionTime || !bookingData.pax) {
+             return { success: false, error: 'Missing required booking information.' };
+        }
+
+        const docRef = await addDoc(collection(db, "bookings"), bookingData);
+
+        return { success: true, bookingId: docRef.id };
+
+    } catch (error) {
+        console.error("Booking creation failed: ", error);
+        if (error instanceof Error) {
+            return { success: false, error: error.message };
+        }
+        return { success: false, error: 'An unknown error occurred' };
+    }
 }

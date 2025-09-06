@@ -1,5 +1,7 @@
 
+
 import { GeoPoint } from 'firebase/firestore';
+import type { ScheduleEntry } from './types';
 
 // --- USUARIOS TURISTAS ---
 export const seedUsers = [
@@ -157,7 +159,10 @@ export const seedExperiences = [
     providerId: 'provider_01_surf_explorers',
     providerName: 'Surf Explorers MDQ',
     price: 45.00,
-    schedule: { en: 'Daily at 10 AM and 3 PM', es: 'Todos los días a las 10 AM y 3 PM'}
+    schedule: [
+      { days: ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'], startTime: '10:00', endTime: '12:00' },
+      { days: ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'], startTime: '15:00', endTime: '17:00' }
+    ] as ScheduleEntry[]
   },
   {
     nombre: { en: 'Advanced Surf Clinic', es: 'Clínica de Surf Avanzado' },
@@ -173,7 +178,9 @@ export const seedExperiences = [
     providerId: 'provider_01_surf_explorers',
     providerName: 'Surf Explorers MDQ',
     price: 60.00,
-    schedule: { en: 'Tuesdays and Thursdays at 9 AM', es: 'Martes y Jueves a las 9 AM'}
+    schedule: [
+      { days: ['tuesday', 'thursday'], startTime: '09:00', endTime: '11:00' }
+    ] as ScheduleEntry[]
   },
   {
     nombre: { en: 'Stand Up Paddle Boarding Tour', es: 'Tour de Stand Up Paddle' },
@@ -189,7 +196,9 @@ export const seedExperiences = [
     providerId: 'provider_01_surf_explorers',
     providerName: 'Surf Explorers MDQ',
     price: 35.00,
-    schedule: { en: 'Saturdays and Sundays at 9 AM', es: 'Sábados y Domingos a las 9 AM'}
+    schedule: [
+       { days: ['saturday', 'sunday'], startTime: '09:00', endTime: '11:00' }
+    ] as ScheduleEntry[]
   },
 
   // --- Experiencias de Sierra Trekkers ---
@@ -207,7 +216,9 @@ export const seedExperiences = [
     providerId: 'provider_02_sierra_trekkers',
     providerName: 'Sierra Trekkers',
     price: 50.00,
-    schedule: { en: 'Weekends at 9 AM', es: 'Fines de semana a las 9 AM'}
+    schedule: [
+       { days: ['saturday', 'sunday'], startTime: '09:00', endTime: '13:00' }
+    ] as ScheduleEntry[]
   },
   {
     nombre: { en: 'Laguna de los Padres Kayak & Picnic', es: 'Kayak y Picnic en Laguna de los Padres' },
@@ -223,7 +234,9 @@ export const seedExperiences = [
     providerId: 'provider_02_sierra_trekkers',
     providerName: 'Sierra Trekkers',
     price: 65.00,
-    schedule: { en: 'Fridays and Saturdays', es: 'Viernes y Sábados'}
+    schedule: [
+       { days: ['friday', 'saturday'], startTime: '11:00', endTime: '15:00' }
+    ] as ScheduleEntry[]
   },
 
   // --- Experiencias de GastroTours del Puerto ---
@@ -241,7 +254,9 @@ export const seedExperiences = [
     providerId: 'provider_03_gastro_tours',
     providerName: 'GastroTours del Puerto',
     price: 40.00,
-    schedule: { en: 'Daily at 11 AM', es: 'Todos los días a las 11 AM'}
+    schedule: [
+      { days: ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'], startTime: '11:00', endTime: '13:00' }
+    ] as ScheduleEntry[]
   },
   {
     nombre: { en: 'Craft Beer & Local Bites', es: 'Cerveza Artesanal y Picada Local' },
@@ -257,7 +272,9 @@ export const seedExperiences = [
     providerId: 'provider_03_gastro_tours',
     providerName: 'GastroTours del Puerto',
     price: 55.00,
-    schedule: { en: 'Wednesdays to Saturdays at 7 PM', es: 'Miércoles a Sábados a las 19 hs'}
+    schedule: [
+       { days: ['wednesday', 'thursday', 'friday', 'saturday'], startTime: '19:00', endTime: '21:30' }
+    ] as ScheduleEntry[]
   },
     {
     nombre: { en: 'Churro Making Workshop', es: 'Taller de Elaboración de Churros' },
@@ -273,7 +290,9 @@ export const seedExperiences = [
     providerId: 'provider_03_gastro_tours',
     providerName: 'GastroTours del Puerto',
     price: 30.00,
-    schedule: { en: 'Mondays at 4 PM', es: 'Lunes a las 16 hs'}
+    schedule: [
+       { days: ['monday'], startTime: '16:00', endTime: '18:00' }
+    ] as ScheduleEntry[]
   },
 
   // --- Experiencias de MDQ Arte Urbano ---
@@ -291,7 +310,9 @@ export const seedExperiences = [
     providerId: 'provider_04_arte_urbano',
     providerName: 'MDQ Arte Urbano',
     price: 25.00,
-    schedule: { en: 'Saturdays at 4 PM', es: 'Sábados a las 16 hs'}
+    schedule: [
+       { days: ['saturday'], startTime: '16:00', endTime: '18:30' }
+    ] as ScheduleEntry[]
   },
   {
     nombre: { en: 'Villa Victoria Ocampo Cultural Visit', es: 'Visita Cultural a Villa Victoria Ocampo' },
@@ -307,7 +328,9 @@ export const seedExperiences = [
     providerId: 'provider_04_arte_urbano',
     providerName: 'MDQ Arte Urbano',
     price: 15.00,
-    schedule: { en: 'Daily except Mondays', es: 'Todos los días excepto lunes'}
+    schedule: [
+       { days: ['tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'], startTime: '11:00', endTime: '17:00' }
+    ] as ScheduleEntry[]
   },
     
   // --- Experiencias de Mar Adentro Paseos ---
@@ -325,7 +348,10 @@ export const seedExperiences = [
     providerId: 'provider_05_mar_adentro',
     providerName: 'Mar Adentro Paseos',
     price: 70.00,
-    schedule: { en: 'Daily at 10 AM', es: 'Todos los días a las 10 AM'}
+    schedule: [
+      { days: ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'], startTime: '10:00', endTime: '13:00' },
+      { days: ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'], startTime: '14:00', endTime: '17:00' }
+    ] as ScheduleEntry[]
   },
   {
     nombre: { en: 'Sport Fishing Excursion', es: 'Excursión de Pesca Deportiva' },
@@ -341,6 +367,8 @@ export const seedExperiences = [
     providerId: 'provider_05_mar_adentro',
     providerName: 'Mar Adentro Paseos',
     price: 150.00,
-    schedule: { en: 'Wednesdays and Fridays', es: 'Miércoles y Viernes'}
+    schedule: [
+       { days: ['wednesday', 'friday', 'saturday'], startTime: '07:00', endTime: '15:00' }
+    ] as ScheduleEntry[]
   }
 ];

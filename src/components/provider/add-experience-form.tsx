@@ -1,7 +1,8 @@
+
 'use client';
 
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useForm } from 'react-hook-form';
+import { useForm, useFieldArray } from 'react-hook-form';
 import { z } from 'zod';
 import { Button } from '@/components/ui/button';
 import {
@@ -28,11 +29,22 @@ import { collection, addDoc, GeoPoint, setDoc } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import { useI18n } from '@/hooks/use-i18n';
 import { useState } from 'react';
-import { Loader2 } from 'lucide-react';
+import { Loader2, PlusCircle, Trash2 } from 'lucide-react';
 import { uploadExperienceImages } from '@/lib/cloudinary';
+import { Checkbox } from '../ui/checkbox';
 
 const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5MB
 const ACCEPTED_IMAGE_TYPES = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp'];
+const weekDays = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'] as const;
+
+const scheduleSchema = z.object({
+  startTime: z.string().regex(/^([01]\d|2[0-3]):([0-5]\d)$/, "Invalid time format (HH:MM)"),
+  endTime: z.string().regex(/^([01]\d|2[0-3]):([0-5]\d)$/, "Invalid time format (HH:MM)"),
+  days: z.array(z.string()).refine(value => value.length > 0, {
+    message: 'You must select at least one day.',
+  }),
+});
+
 
 const formSchema = z.object({
   title: z.string().min(2, { message: "Title must be at least 2 characters." }),
@@ -41,6 +53,7 @@ const formSchema = z.object({
   longitude: z.coerce.number().min(-180).max(180),
   price: z.coerce.number().min(0),
   category: z.enum(['Adventure', 'Culture', 'Nature', 'Food']),
+  schedule: z.array(scheduleSchema).min(1, { message: "At least one schedule slot is required."}),
   images: z
     .custom<FileList>()
     .refine((files) => files?.length > 0, 'At least one image is required.')
@@ -65,8 +78,15 @@ export default function AddExperienceForm() {
       latitude: -38.0055, // Default to Mar del Plata
       longitude: -57.5426,
       price: 0,
+      schedule: [{ startTime: '09:00', endTime: '12:00', days: [] }],
     },
   });
+
+  const { fields, append, remove } = useFieldArray({
+    control: form.control,
+    name: "schedule"
+  });
+
 
   const readFilesAsDataURIs = (files: FileList): Promise<string[]> => {
       const promises = Array.from(files).map(file => {
@@ -108,8 +128,6 @@ export default function AddExperienceForm() {
             description: uploadResult.error || "Image upload failed.",
         });
         setIsSubmitting(false);
-        // Note: We might want to delete the empty doc from firestore here.
-        // For this version, we'll leave it, it will be overwritten on next success.
         return;
       }
 
@@ -136,7 +154,7 @@ export default function AddExperienceForm() {
         providerId: user.uid,
         providerName: user.name,
         price: values.price,
-        schedule: { en: "Daily", es: "Diario" },
+        schedule: values.schedule,
       });
 
       toast({
@@ -279,6 +297,112 @@ export default function AddExperienceForm() {
               </FormItem>
             )}
           />
+        </div>
+        
+        <div>
+          <FormLabel>Schedule</FormLabel>
+           <FormDescription className="mb-4">
+              Define the time slots and days your experience is available.
+            </FormDescription>
+          <div className="space-y-4">
+            {fields.map((item, index) => (
+              <div key={item.id} className="flex flex-col gap-4 rounded-md border p-4">
+                 <div className="flex justify-between items-start">
+                    <h4 className="font-medium">Time Slot #{index + 1}</h4>
+                     {fields.length > 1 && (
+                      <Button type="button" variant="ghost" size="icon" onClick={() => remove(index)}>
+                        <Trash2 className="h-4 w-4 text-destructive" />
+                      </Button>
+                    )}
+                </div>
+
+                <div className="grid grid-cols-2 gap-4">
+                   <FormField
+                    control={form.control}
+                    name={`schedule.${index}.startTime`}
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Start Time</FormLabel>
+                        <FormControl>
+                          <Input type="time" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={form.control}
+                    name={`schedule.${index}.endTime`}
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>End Time</FormLabel>
+                        <FormControl>
+                          <Input type="time" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                </div>
+                 <FormField
+                  control={form.control}
+                  name={`schedule.${index}.days`}
+                  render={() => (
+                    <FormItem>
+                      <FormLabel>Repeats on</FormLabel>
+                      <div className="grid grid-cols-3 md:grid-cols-4 lg:grid-cols-7 gap-4">
+                        {weekDays.map((day) => (
+                          <FormField
+                            key={day}
+                            control={form.control}
+                            name={`schedule.${index}.days`}
+                            render={({ field }) => {
+                              return (
+                                <FormItem
+                                  key={day}
+                                  className="flex flex-row items-start space-x-3 space-y-0"
+                                >
+                                  <FormControl>
+                                    <Checkbox
+                                      checked={field.value?.includes(day)}
+                                      onCheckedChange={(checked) => {
+                                        return checked
+                                          ? field.onChange([...(field.value || []), day])
+                                          : field.onChange(
+                                              field.value?.filter(
+                                                (value) => value !== day
+                                              )
+                                            )
+                                      }}
+                                    />
+                                  </FormControl>
+                                  <FormLabel className="font-normal capitalize">
+                                    {day.substring(0,3)}
+                                  </FormLabel>
+                                </FormItem>
+                              )
+                            }}
+                          />
+                        ))}
+                      </div>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+              </div>
+            ))}
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => append({ startTime: '14:00', endTime: '17:00', days: [] })}
+            >
+              <PlusCircle className="mr-2 h-4 w-4" />
+              Add another time slot
+            </Button>
+          </div>
+           <FormMessage>{form.formState.errors.schedule?.message}</FormMessage>
         </div>
 
 

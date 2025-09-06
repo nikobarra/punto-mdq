@@ -1,4 +1,5 @@
 
+
 export type LocalizedString = {
   en: string;
   es: string;
@@ -7,6 +8,12 @@ export type LocalizedString = {
 export type PlainGeoPoint = {
   latitude: number;
   longitude: number;
+}
+
+export type ScheduleEntry = {
+  days: ('monday' | 'tuesday' | 'wednesday' | 'thursday' | 'friday' | 'saturday' | 'sunday')[];
+  startTime: string; // "HH:MM"
+  endTime: string;   // "HH:MM"
 }
 
 export type Experience = {
@@ -21,7 +28,7 @@ export type Experience = {
   providerId: string;
   providerName: string;
   price: number;
-  schedule: LocalizedString;
+  schedule: ScheduleEntry[];
 };
 
 export type User = {
@@ -42,4 +49,18 @@ export type User = {
   age?: number;
   maritalStatus?: 'single' | 'married' | 'other' | '';
   preferences?: string;
+}
+
+export type Booking = {
+  id: string;
+  experienceId: string;
+  experienceName: string;
+  providerId: string;
+  userId: string;
+  userName: string;
+  bookingDate: string; // ISO String for the date of the experience
+  sessionTime: string; // "HH:MM - HH:MM"
+  pax: number;
+  totalPrice: number;
+  createdAt: any; // Firestore ServerTimestamp
 }

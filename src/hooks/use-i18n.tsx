@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { createContext, useContext, useState, ReactNode, useMemo } from 'react';
@@ -172,6 +173,20 @@ const translations: { [key in Language]: Translations } = {
       notFound: "Experience not found.",
       about: "About this experience",
       details: "Details",
+      bookTitle: "Book this experience",
+      selectDate: "Select a date",
+      selectTime: "Select a time slot",
+      selectPax: "Number of people",
+      totalPrice: "Total price",
+      bookButton: "Book Now",
+      bookingSuccessTitle: "Booking Confirmed!",
+      bookingSuccessDescription: "Your experience is booked. Check your profile for details.",
+      bookingErrorTitle: "Booking Failed",
+      bookingErrorDescription: "There was an error processing your booking. Please try again.",
+      loginToBook: "Log in to book",
+      noSlots: "No available time slots for this day.",
+      pax: "people",
+      pickADate: "Pick a date",
     },
     seeder: {
       title: "Welcome to Mar del Plata Explorer!",
@@ -345,6 +360,20 @@ const translations: { [key in Language]: Translations } = {
       notFound: "Experiencia no encontrada.",
       about: "Sobre esta experiencia",
       details: "Detalles",
+      bookTitle: "Reservar esta experiencia",
+      selectDate: "Selecciona una fecha",
+      selectTime: "Selecciona un horario",
+      selectPax: "Cantidad de personas",
+      totalPrice: "Precio total",
+      bookButton: "Reservar ahora",
+      bookingSuccessTitle: "¡Reserva Confirmada!",
+      bookingSuccessDescription: "Tu experiencia ha sido reservada. Revisa tu perfil para ver los detalles.",
+      bookingErrorTitle: "Error en la Reserva",
+      bookingErrorDescription: "Ocurrió un error al procesar tu reserva. Por favor, inténtalo de nuevo.",
+      loginToBook: "Inicia sesión para reservar",
+      noSlots: "No hay horarios disponibles para este día.",
+      pax: "personas",
+      pickADate: "Elige una fecha",
     },
     seeder: {
       title: "¡Bienvenido a Explorador Mar del Plata!",
