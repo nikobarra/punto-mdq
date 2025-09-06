@@ -18,17 +18,20 @@ export async function getRecommendations(formData: FormData) {
     const pastBehavior = 'User has previously enjoyed beach activities and cultural tours.';
 
     const querySnapshot = await getDocs(collection(db, 'experiences'));
-    const activitiesData = querySnapshot.docs.map(doc => ({
+    const allActivities = querySnapshot.docs.map(doc => ({
       id: doc.id,
       ...doc.data()
     } as Experience));
     
-    const availableActivities = activitiesData
-      .map(
-        (act) =>
-          `Title: ${act.nombre.en}, Category: ${act.categoria.join(', ')}, Description: ${act.descripcion.en}`
-      )
-      .join('\n');
+    // Create a simplified list for the AI prompt
+    const activitiesForPrompt = allActivities.map(act => ({
+        id: act.id,
+        name: act.nombre.en, // Using english name for consistency
+        category: act.categoria.join(', '),
+        description: act.descripcion.en.substring(0, 150) + '...', // Keep it brief
+    }));
+    
+    const availableActivities = JSON.stringify(activitiesForPrompt);
 
     const result = await personalizedActivityRecommendations({
       userPreferences,
@@ -41,7 +44,17 @@ export async function getRecommendations(formData: FormData) {
     // In a production environment, this log can be ingested by a service like Google Analytics for Firebase.
     console.log(`[Analytics Event] Name: recomendacion_categoria, Parameters: { categories: "${result.categories.join(',')}" }`);
 
-    return { recommendations: result.recommendations, categories: result.categories };
+    // Filter the full activities list to get the objects for the recommended IDs
+    const recommendedActivities = allActivities.filter(act => 
+        result.recommendedActivityIds.includes(act.id)
+    );
+
+    return { 
+        summary: result.summary, 
+        categories: result.categories,
+        activities: recommendedActivities,
+    };
+
   } catch (error) {
     console.error(error);
     return { error: 'Failed to get recommendations. Please try again.' };
