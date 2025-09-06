@@ -29,7 +29,7 @@ import { db } from '@/lib/firebase';
 import { useI18n } from '@/hooks/use-i18n';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { useRouter } from 'next/navigation';
-import { useEffect, useState, useRef, useMemo } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import { User as UserIcon, Loader2 } from 'lucide-react';
 import type { User, Country, State, City } from '@/lib/types';
@@ -119,7 +119,7 @@ export default function ProfilePage() {
   
   // Effect to populate form when user data is available
   useEffect(() => {
-    if (user && countries.length > 0) {
+    if (user) {
         form.reset({
           fullName: user.fullName || user.name || '',
           street: user.street || '',
@@ -137,14 +137,16 @@ export default function ProfilePage() {
         });
 
         // Pre-select country and fetch states if country is set
-        const userCountry = countries.find(c => c.name === user.country);
-        if (userCountry) {
-            setCountryId(String(userCountry.id));
+        if (countries.length > 0 && user.country) {
+            const userCountry = countries.find(c => c.name === user.country);
+            if (userCountry) {
+                setCountryId(String(userCountry.id));
+            }
         }
 
         setIsFormReady(true);
     }
-  }, [user, countries, form.reset]);
+  }, [user, countries, form]);
   
   // Effect for handling country change -> fetch states
   useEffect(() => {
@@ -161,11 +163,12 @@ export default function ProfilePage() {
                 setStates(result.data);
                 
                 // Pre-select state if available in user data
-                const userState = result.data.find(s => s.name === user?.province);
-                if (userState) {
-                    setStateId(String(userState.id));
+                if(user?.province) {
+                    const userState = result.data.find(s => s.name === user.province);
+                    if (userState) {
+                        setStateId(String(userState.id));
+                    }
                 }
-
             } else {
                 toast({ variant: 'destructive', title: 'Error', description: 'Could not load states for the selected country.'});
             }
@@ -564,7 +567,7 @@ export default function ProfilePage() {
                     render={({ field }) => (
                     <FormItem>
                         <FormLabel>{t('profile.maritalStatusLabel')}</FormLabel>
-                        <Select onValueChange={field.onChange} defaultValue={field.value || ''}>
+                        <Select onValueChange={field.onChange} value={field.value || ''}>
                           <FormControl>
                             <SelectTrigger>
                             <SelectValue placeholder={t('profile.maritalStatusPlaceholder')} />
@@ -609,3 +612,5 @@ export default function ProfilePage() {
     </div>
   );
 }
+
+    
