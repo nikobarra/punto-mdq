@@ -15,16 +15,6 @@ export default function SeedDbPage() {
   const { toast } = useToast();
 
   const handleSeed = () => {
-    // This check is a safeguard. The actual credentials are used on the server-side action.
-    if (!process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID) {
-      toast({
-        variant: 'destructive',
-        title: 'Missing Project ID',
-        description: 'NEXT_PUBLIC_FIREBASE_PROJECT_ID environment variable is not set.',
-      });
-      return;
-    }
-    
     startTransition(async () => {
       setResult(null);
       const res = await seedDatabase();
