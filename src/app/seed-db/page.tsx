@@ -1,30 +1,34 @@
-
 'use client';
 
-import { seedDatabase } from '@/lib/seed-actions';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { useState, useTransition } from 'react';
-import { useToast } from '@/hooks/use-toast';
-import { Loader2 } from 'lucide-react';
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from '@/components/ui/card';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { seedDatabase } from '@/lib/seed-actions';
+import { useState, useTransition } from 'react';
+import { Loader2, AlertTriangle } from 'lucide-react';
 
 export default function SeedDbPage() {
   const [isPending, startTransition] = useTransition();
-  const [result, setResult] = useState<{ success: boolean; message: string } | null>(null);
-  const { toast } = useToast();
+  const [error, setError] = useState<string | null>(null);
+  const [success, setSuccess] = useState<string | null>(null);
 
   const handleSeed = () => {
+    setError(null);
+    setSuccess(null);
     startTransition(async () => {
-      setResult(null);
-      const res = await seedDatabase();
-      setResult(res);
-      toast({
-        title: res.success ? 'Success!' : 'Error',
-        description: res.message,
-        variant: res.success ? 'default' : 'destructive',
-        duration: res.success ? 5000 : 10000,
-      });
+      const result = await seedDatabase();
+      if (result.error) {
+        setError(result.error);
+      } else {
+        setSuccess(result.message || 'Database seeded successfully!');
+      }
     });
   };
 
@@ -34,31 +38,52 @@ export default function SeedDbPage() {
         <CardHeader>
           <CardTitle>Seed Firestore Database</CardTitle>
           <CardDescription>
-            Populate Firestore with initial users (tourists & providers) and experiences.
+            Use this page to populate your Firestore database with initial
+            seed data for users and experiences.
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <div className="flex flex-col gap-4">
-             <Alert variant="destructive">
-              <AlertTitle>Warning!</AlertTitle>
-              <AlertDescription>
-                This action is for development purposes only. It requires admin credentials to be set as server-side environment variables and will create/update multiple documents in your Firestore and users in Firebase Auth. This page should be removed after use.
-              </AlertDescription>
+          <Alert variant="destructive" className="mb-4">
+            <AlertTriangle className="h-4 w-4" />
+            <AlertTitle>Warning</AlertTitle>
+            <AlertDescription>
+              This action will DELETE ALL existing users and experiences from the
+              database before inserting the new data. This cannot be undone.
+              Use with caution.
+            </AlertDescription>
+          </Alert>
+
+           {success && (
+            <Alert variant="default" className="mt-4">
+              <AlertTitle>Success!</AlertTitle>
+              <AlertDescription>{success}</AlertDescription>
             </Alert>
-            
-            <Button onClick={handleSeed} disabled={isPending}>
-              {isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-              {isPending ? 'Seeding in progress... This may take a moment.' : 'Populate Database'}
-            </Button>
-            
-            {result && (
-              <Alert variant={result.success ? 'default' : 'destructive'}>
-                <AlertTitle>{result.success ? 'Complete' : 'Failed'}</AlertTitle>
-                <AlertDescription className="whitespace-pre-wrap">{result.message}</AlertDescription>
-              </Alert>
-            )}
-          </div>
+          )}
+
+          {error && (
+            <Alert variant="destructive" className="mt-4">
+              <AlertTitle>Seeding Error</AlertTitle>
+              <AlertDescription>{error}</AlertDescription>
+            </Alert>
+          )}
+
         </CardContent>
+        <CardFooter>
+          <Button
+            onClick={handleSeed}
+            disabled={isPending}
+            className="w-full"
+          >
+            {isPending ? (
+              <>
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                Seeding database...
+              </>
+            ) : (
+              'Populate Database'
+            )}
+          </Button>
+        </CardFooter>
       </Card>
     </div>
   );

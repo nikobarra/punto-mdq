@@ -172,6 +172,15 @@ const translations: { [key in Language]: Translations } = {
       notFound: "Experience not found.",
       about: "About this experience",
       details: "Details",
+    },
+    seeder: {
+      title: "Welcome to Mar del Plata Explorer!",
+      description: "Your database is currently empty. Click the button below to populate it with sample experiences and get started.",
+      button: "Populate Database",
+      pending: "Populating...",
+      successTitle: "Database Seeded!",
+      successDescription: "{count} sample experiences have been added.",
+      errorTitle: "Seeding Failed",
     }
   },
   es: {
@@ -336,6 +345,15 @@ const translations: { [key in Language]: Translations } = {
       notFound: "Experiencia no encontrada.",
       about: "Sobre esta experiencia",
       details: "Detalles",
+    },
+    seeder: {
+      title: "¡Bienvenido a Explorador Mar del Plata!",
+      description: "Tu base de datos está actualmente vacía. Haz clic en el botón de abajo para poblarla con experiencias de ejemplo y comenzar.",
+      button: "Poblar Base de Datos",
+      pending: "Poblando...",
+      successTitle: "¡Base de Datos Poblada!",
+      successDescription: "Se han añadido {count} experiencias de ejemplo.",
+      errorTitle: "Error al Poblar",
     }
   }
 };
@@ -344,7 +362,7 @@ const translations: { [key in Language]: Translations } = {
 type I18nContextType = {
   language: Language;
   setLanguage: (language: Language) => void;
-  t: (key: string) => string;
+  t: (key: string, params?: Record<string, string | number>) => string;
 };
 
 const I18nContext = createContext<I18nContextType | undefined>(undefined);
@@ -352,12 +370,19 @@ const I18nContext = createContext<I18nContextType | undefined>(undefined);
 export function I18nProvider({ children }: { children: ReactNode }) {
   const [language, setLanguage] = useState<Language>('es');
 
-  const t = (key: string): string => {
+  const t = (key: string, params?: Record<string, string | number>): string => {
     const keys = key.split('.');
     let result: any = translations[language];
     for (const k of keys) {
       result = result?.[k];
     }
+
+    if (result && typeof result === 'string' && params) {
+        return Object.entries(params).reduce((acc, [key, value]) => {
+            return acc.replace(`{${key}}`, String(value));
+        }, result);
+    }
+    
     return result || key;
   };
 

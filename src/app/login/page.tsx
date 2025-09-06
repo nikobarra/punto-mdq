@@ -21,7 +21,7 @@ import { useToast } from '@/hooks/use-toast';
 import { useRouter } from 'next/navigation';
 
 export default function LoginPage() {
-  const [email, setEmail] = useState('tourist@example.com');
+  const [email, setEmail] = useState('');
   const [password, setPassword] = useState('password');
   const [role, setRole] = useState<'tourist' | 'provider'>('tourist');
   const { t } = useI18n();
@@ -83,7 +83,11 @@ export default function LoginPage() {
               <Label>{t('login.roleLabel')}</Label>
                <RadioGroup defaultValue="tourist" onValueChange={(value: 'tourist' | 'provider') => {
                  setRole(value);
-                 setEmail(value === 'tourist' ? 'tourist@example.com' : 'provider@example.com');
+                 if (value === 'tourist') {
+                    setEmail('carlos.gomez@example.com');
+                 } else {
+                    setEmail('surfexplorers@example.com');
+                 }
                }}>
                 <div className="flex items-center space-x-2">
                   <RadioGroupItem value="tourist" id="tourist" />

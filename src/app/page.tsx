@@ -9,6 +9,8 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Search, ListFilter, Star } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { RecommendationEngine } from '@/components/recommendation-engine';
+
 
 export default function Home() {
   const { t, language } = useI18n();
@@ -18,22 +20,24 @@ export default function Home() {
   const [categoryFilter, setCategoryFilter] = useState('all');
   const [ratingFilter, setRatingFilter] = useState('all');
 
-  useEffect(() => {
-    const fetchActivities = async () => {
-      try {
-        const querySnapshot = await getDocs(collection(db, 'experiences'));
-        const activitiesData = querySnapshot.docs.map(doc => ({
-          id: doc.id,
-          ...doc.data()
-        } as Experience));
-        setActivities(activitiesData);
-      } catch (error) {
-        console.error("Error fetching experiences:", error);
-      } finally {
-        setLoading(false);
-      }
-    };
+  const fetchActivities = async () => {
+    setLoading(true);
+    try {
+      const querySnapshot = await getDocs(collection(db, 'experiences'));
+      const activitiesData = querySnapshot.docs.map(doc => ({
+        id: doc.id,
+        ...doc.data()
+      } as Experience));
+      setActivities(activitiesData);
+    } catch (error) {
+      console.error("Error fetching experiences:", error);
+    } finally {
+      setLoading(false);
+    }
+  };
 
+
+  useEffect(() => {
     fetchActivities();
   }, []);
 
@@ -70,6 +74,8 @@ export default function Home() {
           {t('home.exploreSubtitle')}
         </p>
       </section>
+
+      <RecommendationEngine />
 
       <div className="bg-card p-4 md:p-6 rounded-lg border mb-8 sticky top-[70px] z-10 backdrop-blur-md bg-card/80">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 items-end">
