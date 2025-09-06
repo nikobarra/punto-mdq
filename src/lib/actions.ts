@@ -150,7 +150,7 @@ export async function getBookingsForProvider() {
         const q = query(collection(db, "bookings"), where("providerId", "==", currentUser.uid));
         const querySnapshot = await getDocs(q);
 
-        const bookings: Booking[] = [];
+        const bookings: BookingWithExperience[] = [];
         querySnapshot.forEach(doc => {
             bookings.push({ id: doc.id, ...doc.data() } as Booking);
         });
