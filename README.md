@@ -45,3 +45,116 @@ npm run dev
 Abre [http://localhost:9002](http://localhost:9002) con tu navegador para ver el resultado.
 
 Puedes empezar a editar la página modificando `src/app/page.tsx`. La página se actualiza automáticamente a medida que editas el archivo.
+
+## Features
+
+### For Tourists:
+- **Authentication**: Sign up and log in as a "Tourist".
+- **Homepage**: A welcoming homepage that encourages users to sign up to view activities.
+- **Activity Feed**: Once logged in, users can browse, search, and filter all available experiences.
+- **Experience Details**: A detailed view for each experience, including a description, image carousel, location map, and booking interface.
+- **AI Recommendations**: A personalized recommendation engine that suggests activities based on the user's preferences.
+- **Booking System**: Users can select a date, time slot, and number of people to book an experience.
+- **User Profile**: A dedicated page (`/profile`) where users can update their personal information and upload a profile picture.
+
+### For Providers:
+- **Authentication**: Sign up and log in as a "Provider".
+- **Provider Dashboard**: A central hub (`/provider`) for managing their business on the platform.
+- **Experience Management**:
+  - **List Experiences**: View all their listed activities in a table.
+  - **Add Experiences**: A multi-step form to create a new experience, including details in English and Spanish, images, location, price, and schedule with specific time slots.
+  - **Edit & Delete Experiences**: Full CRUD functionality for their own listings.
+- **Booking Management**:
+  - **View Bookings**: See a list of all bookings for their experiences.
+  - **Manage Bookings**: Approve or cancel pending bookings from tourists.
+
+## Tech Stack
+
+- **Framework**: [Next.js](httpss://nextjs.org/) (with App Router)
+- **Language**: [TypeScript](https://www.typescriptlang.org/)
+- **Styling**: [Tailwind CSS](https://tailwindcss.com/)
+- **UI Components**: [ShadCN/UI](https://ui.shadcn.com/)
+- **Backend & Database**: [Firebase](https://firebase.google.com/) (Authentication, Firestore)
+- **AI / Generative AI**: [Genkit](https://firebase.google.com/docs/genkit) (for the recommendation engine)
+- **Image Management**: [Cloudinary](https://cloudinary.com/) (for hosting user avatars and experience images)
+- **Form Management**: [React Hook Form](https://react-hook-form.com/) & [Zod](https://zod.dev/) for validation.
+- **Internationalization (i18n)**: Custom React Context for EN/ES language support.
+
+
+## Environment Variables
+
+To run this project, you will need to create a `.env` file in the root of the project and add the following environment variables.
+
+### Firebase
+You need to create a Firebase project and a Web App within it.
+1. Go to your Firebase project settings.
+2. Under "Your apps", select your web app.
+3. Choose "Config" to get your `firebaseConfig` object.
+4. Populate `src/lib/firebase.ts` with these values.
+
+Additionally, for server-side actions, you need a service account.
+1. In your Firebase project, go to **Project settings > Service accounts**.
+2. Click **Generate new private key**. A JSON file will be downloaded.
+3. Encode the entire content of the JSON file in Base64. You can use an online tool or the command `cat your-key-file.json | base64` on Linux/macOS.
+4. Add the following to your `.env` file:
+```env
+# The Base64 encoded content of your service account JSON file
+FIREBASE_PRIVATE_KEY_B64=
+
+# Your Firebase project ID (from project settings)
+NEXT_PUBLIC_FIREBASE_PROJECT_ID=
+
+# The client_email from your service account JSON file
+FIREBASE_CLIENT_EMAIL=
+```
+
+### Cloudinary
+1. Create a [Cloudinary](https://cloudinary.com/) account.
+2. Find your `Cloud name`, `API Key`, and `API Secret` in your dashboard.
+3. Add these to your `.env` file:
+```env
+# Your Cloudinary cloud name (this one is public)
+NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME=
+
+# Your Cloudinary API key
+CLOUDINARY_API_KEY=
+
+# Your Cloudinary API secret
+CLOUDINARY_API_SECRET=
+```
+
+## Project Structure
+
+```
+.
+├── src
+│   ├── app/                # Next.js App Router pages
+│   ├── components/         # Reusable React components (UI, layout, etc.)
+│   ├── hooks/              # Custom React hooks (useAuth, useI18n, etc.)
+│   ├── lib/                # Core logic, Firebase config, types, server actions
+│   ├── ai/                 # Genkit flows and configuration for AI features
+├── public/                 # Static assets
+└── ...                     # Config files (tailwind, next, etc.)
+```
+
+
+## Available Scripts
+
+In the project directory, you can run:
+
+### `npm run dev`
+
+Runs the app in the development mode.
+Open [http://localhost:9002](http://localhost:9002) to view it in the browser.
+
+### `npm run build`
+
+Builds the app for production to the `.next` folder.
+
+### `npm run start`
+
+Starts a Next.js production server.
+
+### `npm run lint`
+
+Runs ESLint to find and fix problems in your code.
