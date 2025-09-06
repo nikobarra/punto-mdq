@@ -83,6 +83,8 @@ export default function ExperienceDetailPage() {
   const description = getLocalized(experience, 'descripcion');
   const schedule = getLocalized(experience, 'schedule');
 
+  const mapUrl = `https://www.openstreetmap.org/export/embed.html?bbox=${experience.ubicacion.longitude - 0.01},${experience.ubicacion.latitude - 0.01},${experience.ubicacion.longitude + 0.01},${experience.ubicacion.latitude + 0.01}&layer=mapnik&marker=${experience.ubicacion.latitude},${experience.ubicacion.longitude}`;
+
   return (
     <div className="container mx-auto px-4 py-8">
       <div className="mb-6">
@@ -125,19 +127,27 @@ export default function ExperienceDetailPage() {
         <div className="md:col-span-1">
           <div className="bg-card p-6 rounded-lg border sticky top-24">
             <h3 className="text-xl font-bold font-headline mb-4">{t('experienceDetail.details')}</h3>
-            <div className="space-y-3 text-sm">
-              <div className="flex items-center">
-                <MapPin className="h-4 w-4 mr-3 text-primary" />
-                <span>{`${experience.ubicacion.latitude.toFixed(4)}, ${experience.ubicacion.longitude.toFixed(4)}`}</span>
-              </div>
-              <div className="flex items-center">
+            <div className="space-y-4">
+              <div className="flex items-center text-sm">
                 <Clock className="h-4 w-4 mr-3 text-primary" />
                 <span>{schedule}</span>
               </div>
-              <div className="flex items-center">
+              <div className="flex items-center text-sm">
                 <DollarSign className="h-4 w-4 mr-3 text-primary" />
                 <span className="font-bold text-base">{experience.price.toFixed(2)} USD</span>
                 <span className="text-muted-foreground ml-1.5">{t('activityCard.perPerson')}</span>
+              </div>
+              <div>
+                 <iframe
+                  width="100%"
+                  height="250"
+                  loading="lazy"
+                  allowFullScreen
+                  referrerPolicy="no-referrer-when-downgrade"
+                  src={mapUrl}
+                  className="rounded-lg border"
+                  title={`Map of ${title}`}
+                ></iframe>
               </div>
                <p className="text-xs text-muted-foreground pt-4">{t('activityCard.providedBy')}: {experience.providerName}</p>
             </div>
