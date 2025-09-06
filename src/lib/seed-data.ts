@@ -1,5 +1,5 @@
 
-import { GeoPoint } from 'firebase-admin/firestore';
+import { GeoPoint } from 'firebase/firestore';
 
 // --- USUARIOS TURISTAS ---
 export const seedUsers = [
