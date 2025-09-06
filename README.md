@@ -70,14 +70,18 @@ Puedes empezar a editar la página modificando `src/app/page.tsx`. La página se
 
 ## Tech Stack
 
-- **Framework**: [Next.js](httpss://nextjs.org/) (with App Router)
-- **Language**: [TypeScript](https://www.typescriptlang.org/)
-- **Styling**: [Tailwind CSS](https://tailwindcss.com/)
-- **UI Components**: [ShadCN/UI](https://ui.shadcn.com/)
-- **Backend & Database**: [Firebase](https://firebase.google.com/) (Authentication, Firestore)
-- **AI / Generative AI**: [Genkit](https://firebase.google.com/docs/genkit) (for the recommendation engine)
-- **Image Management**: [Cloudinary](https://cloudinary.com/) (for hosting user avatars and experience images)
-- **Form Management**: [React Hook Form](https://react-hook-form.com/) & [Zod](https://zod.dev/) for validation.
+The project is built with the following technologies:
+
+- **Framework**: [Next.js](https://nextjs.org/) (v15.3.3) with App Router
+- **Language**: [TypeScript](https://www.typescriptlang.org/) (v5)
+- **Styling**: [Tailwind CSS](https://tailwindcss.com/) (v3.4.1)
+- **UI Components**: [ShadCN/UI](https://ui.shadcn.com/) (based on Radix UI)
+- **Icons**: [Lucide React](https://lucide.dev/guide/packages/lucide-react) (v0.475.0)
+- **Backend & Database**: [Firebase](https://firebase.google.com/) (v11.9.1) for Authentication and Firestore.
+- **AI / Generative AI**: [Genkit](https://firebase.google.com/docs/genkit) (v1.14.1) for the recommendation engine.
+- **Image Management**: [Cloudinary](https://cloudinary.com/) (v2.5.0) for hosting user avatars and experience images.
+- **Form Management**: [React Hook Form](https://react-hook-form.com/) (v7.54.2)
+- **Form Validation**: [Zod](https://zod.dev/) (v3.24.2)
 - **Internationalization (i18n)**: Custom React Context for EN/ES language support.
 
 
@@ -158,3 +162,4 @@ Starts a Next.js production server.
 ### `npm run lint`
 
 Runs ESLint to find and fix problems in your code.
+```
