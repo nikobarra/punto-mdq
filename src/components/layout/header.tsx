@@ -79,7 +79,7 @@ export function Header() {
            )}
 
 
-          {isLoading ? (
+          {!mounted || isLoading ? (
             <Skeleton className="h-8 w-20" />
           ) : isAuthenticated ? (
             <UserNav />
