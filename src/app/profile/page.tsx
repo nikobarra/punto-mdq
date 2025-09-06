@@ -1,3 +1,4 @@
+
 'use client';
 
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -34,6 +35,9 @@ import { User as UserIcon, Loader2 } from 'lucide-react';
 import type { User } from '@/lib/types';
 import { uploadAvatar } from '@/lib/cloudinary';
 
+const countries = ['ARGENTINA', 'USA', 'BRASIL', 'ESPAÑA'];
+const provinces = ['BUENOS AIRES', 'CALIFORNIA', 'RIO DE JANEIRO', 'MADRID'];
+const cities = ['MAR DEL PLATA', 'BUENOS AIRES', 'SAN FRANCISCO', 'RIO DE JANEIRO', 'MADRID'];
 
 const profileFormSchema = z.object({
   fullName: z.string().min(2, 'Full name must be at least 2 characters.').optional(),
@@ -191,10 +195,10 @@ export default function ProfilePage() {
         street: normalizeText(data.street),
         streetNumber: data.streetNumber?.trim(),
         department: normalizeText(data.department),
-        city: normalizeText(data.city),
-        province: normalizeText(data.province),
+        city: data.city,
+        province: data.province,
         postalCode: data.postalCode?.trim().toUpperCase(),
-        country: normalizeText(data.country),
+        country: data.country,
         phone: normalizePhone(data.phone),
         age: data.age ? Number(data.age) : undefined,
         maritalStatus: data.maritalStatus || undefined,
@@ -333,30 +337,44 @@ export default function ProfilePage() {
               </div>
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
                     <FormField
-                        control={form.control}
-                        name="city"
-                        render={({ field }) => (
+                      control={form.control}
+                      name="city"
+                      render={({ field }) => (
                         <FormItem>
-                            <FormLabel>{t('profile.cityLabel')}</FormLabel>
+                          <FormLabel>{t('profile.cityLabel')}</FormLabel>
+                          <Select onValueChange={field.onChange} value={field.value} defaultValue={field.value}>
                             <FormControl>
-                            <Input placeholder={t('profile.cityPlaceholder')} {...field} value={field.value ?? ''} />
+                              <SelectTrigger>
+                                <SelectValue placeholder={t('profile.cityPlaceholder')} />
+                              </SelectTrigger>
                             </FormControl>
-                            <FormMessage />
+                            <SelectContent>
+                              {cities.map((city) => <SelectItem key={city} value={city} className="capitalize">{city.toLowerCase()}</SelectItem>)}
+                            </SelectContent>
+                          </Select>
+                          <FormMessage />
                         </FormItem>
-                        )}
+                      )}
                     />
                     <FormField
-                        control={form.control}
-                        name="province"
-                        render={({ field }) => (
+                      control={form.control}
+                      name="province"
+                      render={({ field }) => (
                         <FormItem>
-                            <FormLabel>{t('profile.provinceLabel')}</FormLabel>
+                          <FormLabel>{t('profile.provinceLabel')}</FormLabel>
+                           <Select onValueChange={field.onChange} value={field.value} defaultValue={field.value}>
                             <FormControl>
-                            <Input placeholder={t('profile.provincePlaceholder')} {...field} value={field.value ?? ''} />
+                              <SelectTrigger>
+                                <SelectValue placeholder={t('profile.provincePlaceholder')} />
+                              </SelectTrigger>
                             </FormControl>
-                            <FormMessage />
+                            <SelectContent>
+                               {provinces.map((province) => <SelectItem key={province} value={province} className="capitalize">{province.toLowerCase()}</SelectItem>)}
+                            </SelectContent>
+                          </Select>
+                          <FormMessage />
                         </FormItem>
-                        )}
+                      )}
                     />
                     <FormField
                         control={form.control}
@@ -373,19 +391,26 @@ export default function ProfilePage() {
                     />
                 </div>
                  <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                     <FormField
+                      <FormField
                         control={form.control}
                         name="country"
                         render={({ field }) => (
-                        <FormItem>
+                          <FormItem>
                             <FormLabel>{t('profile.countryLabel')}</FormLabel>
-                            <FormControl>
-                            <Input placeholder={t('profile.countryPlaceholder')} {...field} value={field.value ?? ''} />
-                            </FormControl>
+                            <Select onValueChange={field.onChange} value={field.value} defaultValue={field.value}>
+                              <FormControl>
+                                <SelectTrigger>
+                                  <SelectValue placeholder={t('profile.countryPlaceholder')} />
+                                </SelectTrigger>
+                              </FormControl>
+                              <SelectContent>
+                                {countries.map((country) => <SelectItem key={country} value={country} className="capitalize">{country.toLowerCase()}</SelectItem>)}
+                              </SelectContent>
+                            </Select>
                             <FormMessage />
-                        </FormItem>
+                          </FormItem>
                         )}
-                    />
+                      />
                      <FormField
                         control={form.control}
                         name="phone"
@@ -465,3 +490,5 @@ export default function ProfilePage() {
     </div>
   );
 }
+
+    
