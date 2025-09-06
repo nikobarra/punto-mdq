@@ -25,6 +25,11 @@ const translations: { [key in Language]: Translations } = {
       experiencesTitle: "Available Experiences",
       exploreTitle: "Explore Experiences",
       exploreSubtitle: "Find your next adventure in Mar del Plata. Filter by category, rating, or search by name.",
+      signupHook: {
+        title: "Your Next Adventure Awaits!",
+        subtitle: "Sign up to discover unique experiences, create your wishlist, and book your activities directly from our platform.",
+        free: "Signing up is completely free for explorers!",
+      }
     },
     login: {
       title: "Login",
@@ -262,6 +267,11 @@ const translations: { [key in Language]: Translations } = {
       experiencesTitle: "Experiencias Disponibles",
       exploreTitle: "Explorar Experiencias",
       exploreSubtitle: "Encuentra tu próxima aventura en Mar del Plata. Filtra por categoría, calificación o busca por nombre.",
+      signupHook: {
+        title: "¡Tu Próxima Aventura te Espera!",
+        subtitle: "Regístrate para descubrir experiencias únicas, crear tu lista de deseos y reservar tus actividades directamente desde nuestra plataforma.",
+        free: "¡Registrarse es totalmente gratis para los exploradores!",
+      }
     },
     login: {
       title: "Iniciar Sesión",
