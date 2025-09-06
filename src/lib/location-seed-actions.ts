@@ -7,13 +7,23 @@ import { collection, writeBatch, getDocs, doc } from "firebase/firestore";
 const BASE_URL = 'https://csc.sidsworld.co.in/api';
 
 async function apiFetch(endpoint: string) {
-    const response = await fetch(`${BASE_URL}/${endpoint}`, {
-        headers: { 'Accept': 'application/json' },
-    });
-    if (!response.ok) {
-        throw new Error(`Failed to fetch ${endpoint}: ${response.statusText}`);
+    try {
+        const response = await fetch(`${BASE_URL}/${endpoint}`, {
+            headers: { 'Accept': 'application/json' },
+        });
+        if (!response.ok) {
+            throw new Error(`Failed to fetch ${endpoint}: ${response.statusText}`);
+        }
+        const data = await response.json();
+        // The API might return an object with an error key instead of an array
+        if (typeof data === 'object' && !Array.isArray(data) && data.error) {
+             throw new Error(`API error for ${endpoint}: ${data.error}`);
+        }
+        return data;
+    } catch(error) {
+        console.error(`Error in apiFetch for endpoint ${endpoint}:`, error);
+        throw error; // Re-throw to be caught by the main seedLocations function
     }
-    return response.json();
 }
 
 async function clearCollection(collectionName: string, batch: FirebaseFirestore.WriteBatch) {
@@ -35,6 +45,10 @@ export async function seedLocations() {
 
         console.log("Fetching countries...");
         const countries = await apiFetch('countries');
+        if (!Array.isArray(countries)) {
+            throw new Error("Could not fetch countries, API did not return an array.");
+        }
+
         let countryCount = 0;
         let stateCount = 0;
         let cityCount = 0;
@@ -46,6 +60,11 @@ export async function seedLocations() {
 
             console.log(`Fetching states for ${country.name}...`);
             const states = await apiFetch(`states/${country.id}`);
+            if (!Array.isArray(states)) {
+                 console.warn(`Could not fetch states for ${country.name}, skipping.`);
+                 continue;
+            }
+
 
             for (const state of states) {
                 const stateRef = doc(db, 'states', String(state.id));
@@ -54,6 +73,10 @@ export async function seedLocations() {
 
                 console.log(`Fetching cities for ${state.name}...`);
                 const cities = await apiFetch(`cities/${state.id}`);
+                if (!Array.isArray(cities)) {
+                     console.warn(`Could not fetch cities for ${state.name}, skipping.`);
+                     continue;
+                }
 
                 for (const city of cities) {
                     const cityRef = doc(db, 'cities', String(city.id));
