@@ -1,6 +1,6 @@
-# Mar del Plata Explorer
+# Punto mdq
 
-This is a Next.js application for a tourist experience marketplace called 'TourisTech MDQ'. It connects tourists with activity providers in the Mar del Plata region.
+This is a Next.js application for a tourist experience marketplace called 'Punto mdq'. It connects tourists with activity providers in the Mar del Plata region.
 
 This MVP includes:
 - User authentication (tourist and provider roles).
@@ -23,9 +23,9 @@ You can start editing the page by modifying `src/app/page.tsx`. The page auto-up
 
 ---
 
-# Mar del Plata Explorer (Español)
+# Punto mdq (Español)
 
-Esta es una aplicación de Next.js para un mercado de experiencias turísticas llamado 'TourisTech MDQ'. Conecta a los turistas con los proveedores de actividades en la región de Mar del Plata.
+Esta es una aplicación de Next.js para un mercado de experiencias turísticas llamado 'Punto mdq'. Conecta a los turistas con los proveedores de actividades en la región de Mar del Plata.
 
 Este MVP incluye:
 - Autenticación de usuarios (roles de turista y proveedor).

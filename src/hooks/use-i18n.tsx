@@ -12,7 +12,7 @@ type Translations = {
 const translations: { [key in Language]: Translations } = {
   en: {
     header: {
-      title: "Mar del Plata Explorer",
+      title: "Punto mdq",
       activities: "Activities",
       providerDashboard: "Provider Dashboard",
       login: "Log In",
@@ -238,7 +238,7 @@ const translations: { [key in Language]: Translations } = {
       pickADate: "Pick a date",
     },
     seeder: {
-      title: "Welcome to Mar del Plata Explorer!",
+      title: "Welcome to Punto mdq!",
       description: "Your database is currently empty. Click the button below to populate it with sample experiences and get started.",
       button: "Populate Database",
       pending: "Populating...",
@@ -254,7 +254,7 @@ const translations: { [key in Language]: Translations } = {
   },
   es: {
     header: {
-      title: "Explorador Mar del Plata",
+      title: "Punto mdq",
       activities: "Actividades",
       providerDashboard: "Panel de Proveedor",
       login: "Iniciar Sesión",
@@ -479,7 +479,7 @@ const translations: { [key in Language]: Translations } = {
       pickADate: "Elige una fecha",
     },
     seeder: {
-      title: "¡Bienvenido a Explorador Mar del Plata!",
+      title: "¡Bienvenido a Punto mdq!",
       description: "Tu base de datos está actualmente vacía. Haz clic en el botón de abajo para poblarla con experiencias de ejemplo y comenzar.",
       button: "Poblar Base de Datos",
       pending: "Poblando...",

@@ -8,7 +8,7 @@ import { I18nProvider } from '@/hooks/use-i18n';
 import { ThemeProvider } from '@/components/theme-provider';
 
 export const metadata: Metadata = {
-  title: 'Mar del Plata Explorer',
+  title: 'Punto mdq',
   description: 'Your gateway to the best experiences in Mar del Plata.',
 };
 
