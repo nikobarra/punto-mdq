@@ -138,7 +138,7 @@ export default function ProfilePage() {
 
         setIsFormReady(true);
     }
-  }, [user, countries, form, isFormReady]);
+  }, [user, countries, form]);
   
   const watchedCountryId = form.watch('country');
   const watchedStateId = form.watch('province');
@@ -607,5 +607,7 @@ export default function ProfilePage() {
     </div>
   );
 }
+
+    
 
     
