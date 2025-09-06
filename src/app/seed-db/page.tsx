@@ -15,27 +15,25 @@ export default function SeedDbPage() {
   const { toast } = useToast();
 
   const handleSeed = () => {
-    // Check if environment variables are set
-    if (
-      !process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID ||
-      !process.env.FIREBASE_CLIENT_EMAIL ||
-      !process.env.FIREBASE_PRIVATE_KEY
-    ) {
+    // This check is a safeguard. The actual credentials are used on the server-side action.
+    if (!process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID) {
       toast({
         variant: 'destructive',
-        title: 'Missing Configuration',
-        description: 'Admin credentials are not set. Cannot seed database.',
+        title: 'Missing Project ID',
+        description: 'NEXT_PUBLIC_FIREBASE_PROJECT_ID environment variable is not set.',
       });
       return;
     }
     
     startTransition(async () => {
+      setResult(null);
       const res = await seedDatabase();
       setResult(res);
       toast({
         title: res.success ? 'Success!' : 'Error',
         description: res.message,
         variant: res.success ? 'default' : 'destructive',
+        duration: res.success ? 5000 : 10000,
       });
     });
   };
@@ -44,9 +42,9 @@ export default function SeedDbPage() {
     <div className="container mx-auto px-4 py-8 flex items-center justify-center min-h-[calc(100vh-4rem)]">
       <Card className="w-full max-w-lg">
         <CardHeader>
-          <CardTitle>Seed Database</CardTitle>
+          <CardTitle>Seed Firestore Database</CardTitle>
           <CardDescription>
-            Click the button to populate the Firestore database with initial user data. This is for development purposes only.
+            Populate Firestore with initial users (tourists & providers) and experiences.
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -54,19 +52,19 @@ export default function SeedDbPage() {
              <Alert variant="destructive">
               <AlertTitle>Warning!</AlertTitle>
               <AlertDescription>
-                This action requires admin credentials to be set as environment variables (FIREBASE_CLIENT_EMAIL and FIREBASE_PRIVATE_KEY). Ensure they are correctly configured before proceeding. This page should be deleted after use.
+                This action is for development purposes only. It requires admin credentials to be set as server-side environment variables and will create/update multiple documents in your Firestore and users in Firebase Auth. This page should be removed after use.
               </AlertDescription>
             </Alert>
             
             <Button onClick={handleSeed} disabled={isPending}>
               {isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-              {isPending ? 'Seeding...' : 'Populate Database'}
+              {isPending ? 'Seeding in progress... This may take a moment.' : 'Populate Database'}
             </Button>
             
             {result && (
               <Alert variant={result.success ? 'default' : 'destructive'}>
                 <AlertTitle>{result.success ? 'Complete' : 'Failed'}</AlertTitle>
-                <AlertDescription>{result.message}</AlertDescription>
+                <AlertDescription className="whitespace-pre-wrap">{result.message}</AlertDescription>
               </Alert>
             )}
           </div>
