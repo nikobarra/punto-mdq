@@ -29,15 +29,33 @@ import { db } from '@/lib/firebase';
 import { useI18n } from '@/hooks/use-i18n';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { useRouter } from 'next/navigation';
-import { useEffect, useState, useRef } from 'react';
+import { useEffect, useState, useRef, useMemo } from 'react';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import { User as UserIcon, Loader2 } from 'lucide-react';
 import type { User } from '@/lib/types';
 import { uploadAvatar } from '@/lib/cloudinary';
 
-const countries = ['ARGENTINA', 'USA', 'BRASIL', 'ESPAÑA'];
-const provinces = ['BUENOS AIRES', 'CALIFORNIA', 'RIO DE JANEIRO', 'MADRID'];
-const cities = ['MAR DEL PLATA', 'BUENOS AIRES', 'SAN FRANCISCO', 'RIO DE JANEIRO', 'MADRID'];
+// Hardcoded location data for dependent dropdowns
+const locationData: Record<string, Record<string, string[]>> = {
+  'ARGENTINA': {
+    'BUENOS AIRES': ['MAR DEL PLATA', 'BUENOS AIRES'],
+    'CORDOBA': ['CORDOBA', 'VILLA CARLOS PAZ'],
+  },
+  'USA': {
+    'CALIFORNIA': ['SAN FRANCISCO', 'LOS ANGELES'],
+    'NEW YORK': ['NEW YORK CITY', 'ALBANY']
+  },
+  'BRASIL': {
+    'RIO DE JANEIRO': ['RIO DE JANEIRO', 'NITEROI'],
+    'SAO PAULO': ['SAO PAULO', 'CAMPINAS']
+  },
+  'ESPAÑA': {
+    'MADRID': ['MADRID'],
+    'CATALUÑA': ['BARCELONA']
+  }
+};
+
+const countries = Object.keys(locationData);
 
 const profileFormSchema = z.object({
   fullName: z.string().min(2, 'Full name must be at least 2 characters.').optional(),
@@ -66,6 +84,12 @@ export default function ProfilePage() {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [isFormReady, setIsFormReady] = useState(false);
 
+  // State for dependent dropdowns
+  const [selectedCountry, setSelectedCountry] = useState<string | undefined>(undefined);
+  const [selectedProvince, setSelectedProvince] = useState<string | undefined>(undefined);
+  const [provinces, setProvinces] = useState<string[]>([]);
+  const [cities, setCities] = useState<string[]>([]);
+
   const form = useForm<ProfileFormValues>({
     resolver: zodResolver(profileFormSchema),
     defaultValues: {
@@ -92,6 +116,7 @@ export default function ProfilePage() {
     }
   }, [isLoading, isAuthenticated, router]);
   
+  // Effect to populate form and dropdown states when user data is available
   useEffect(() => {
     if (user) {
         form.reset({
@@ -109,9 +134,42 @@ export default function ProfilePage() {
           preferences: user.preferences || '',
           photoURL: user.photoURL || '',
         });
+
+        if (user.country) {
+          setSelectedCountry(user.country);
+          setProvinces(Object.keys(locationData[user.country] || {}));
+        }
+         if (user.province && user.country) {
+          setSelectedProvince(user.province);
+          setCities(locationData[user.country]?.[user.province] || []);
+        }
+
         setIsFormReady(true);
     }
   }, [user, form.reset]);
+  
+  // Effect for handling country change
+  useEffect(() => {
+    if (selectedCountry) {
+        setProvinces(Object.keys(locationData[selectedCountry] || {}));
+        setSelectedProvince(undefined); // Reset province
+        setCities([]); // Reset cities
+        form.setValue('province', ''); // Clear form value
+        form.setValue('city', ''); // Clear form value
+    } else {
+        setProvinces([]);
+    }
+  }, [selectedCountry, form]);
+
+  // Effect for handling province change
+  useEffect(() => {
+    if (selectedCountry && selectedProvince) {
+        setCities(locationData[selectedCountry]?.[selectedProvince] || []);
+        form.setValue('city', ''); // Clear form value
+    } else {
+        setCities([]);
+    }
+  }, [selectedProvince, selectedCountry, form]);
 
 
   const handleAvatarChange = async (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -336,33 +394,48 @@ export default function ProfilePage() {
                   />
               </div>
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-                    <FormField
-                      control={form.control}
-                      name="city"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>{t('profile.cityLabel')}</FormLabel>
-                          <Select onValueChange={field.onChange} value={field.value} defaultValue={field.value}>
-                            <FormControl>
-                              <SelectTrigger>
-                                <SelectValue placeholder={t('profile.cityPlaceholder')} />
-                              </SelectTrigger>
-                            </FormControl>
-                            <SelectContent>
-                              {cities.map((city) => <SelectItem key={city} value={city} className="capitalize">{city.toLowerCase()}</SelectItem>)}
-                            </SelectContent>
-                          </Select>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                    <FormField
+                     <FormField
+                        control={form.control}
+                        name="country"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>{t('profile.countryLabel')}</FormLabel>
+                            <Select 
+                              onValueChange={(value) => {
+                                field.onChange(value);
+                                setSelectedCountry(value);
+                              }} 
+                              value={field.value} 
+                              defaultValue={field.value}
+                            >
+                              <FormControl>
+                                <SelectTrigger>
+                                  <SelectValue placeholder={t('profile.countryPlaceholder')} />
+                                </SelectTrigger>
+                              </FormControl>
+                              <SelectContent>
+                                {countries.map((country) => <SelectItem key={country} value={country} className="capitalize">{country.toLowerCase()}</SelectItem>)}
+                              </SelectContent>
+                            </Select>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                       <FormField
                       control={form.control}
                       name="province"
                       render={({ field }) => (
                         <FormItem>
                           <FormLabel>{t('profile.provinceLabel')}</FormLabel>
-                           <Select onValueChange={field.onChange} value={field.value} defaultValue={field.value}>
+                           <Select 
+                              onValueChange={(value) => {
+                                field.onChange(value)
+                                setSelectedProvince(value)
+                              }}
+                              value={field.value} 
+                              defaultValue={field.value}
+                              disabled={!selectedCountry}
+                            >
                             <FormControl>
                               <SelectTrigger>
                                 <SelectValue placeholder={t('profile.provincePlaceholder')} />
@@ -377,6 +450,33 @@ export default function ProfilePage() {
                       )}
                     />
                     <FormField
+                      control={form.control}
+                      name="city"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>{t('profile.cityLabel')}</FormLabel>
+                          <Select 
+                            onValueChange={field.onChange} 
+                            value={field.value} 
+                            defaultValue={field.value}
+                            disabled={!selectedProvince}
+                           >
+                            <FormControl>
+                              <SelectTrigger>
+                                <SelectValue placeholder={t('profile.cityPlaceholder')} />
+                              </Trigger>
+                            </FormControl>
+                            <SelectContent>
+                              {cities.map((city) => <SelectItem key={city} value={city} className="capitalize">{city.toLowerCase()}</SelectItem>)}
+                            </SelectContent>
+                          </Select>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                </div>
+                 <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                     <FormField
                         control={form.control}
                         name="postalCode"
                         render={({ field }) => (
@@ -389,28 +489,6 @@ export default function ProfilePage() {
                         </FormItem>
                         )}
                     />
-                </div>
-                 <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                      <FormField
-                        control={form.control}
-                        name="country"
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel>{t('profile.countryLabel')}</FormLabel>
-                            <Select onValueChange={field.onChange} value={field.value} defaultValue={field.value}>
-                              <FormControl>
-                                <SelectTrigger>
-                                  <SelectValue placeholder={t('profile.countryPlaceholder')} />
-                                </SelectTrigger>
-                              </FormControl>
-                              <SelectContent>
-                                {countries.map((country) => <SelectItem key={country} value={country} className="capitalize">{country.toLowerCase()}</SelectItem>)}
-                              </SelectContent>
-                            </Select>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
                      <FormField
                         control={form.control}
                         name="phone"
