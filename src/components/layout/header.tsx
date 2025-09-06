@@ -57,14 +57,14 @@ export function Header() {
            {mounted && (
             <>
               <div className="flex items-center space-x-2">
-                <Label htmlFor="language-switch" className="text-xs">EN</Label>
+                <Label htmlFor="language-switch" className="text-xs">ES</Label>
                 <Switch
                   id="language-switch"
-                  checked={language === 'es'}
-                  onCheckedChange={(checked) => setLanguage(checked ? 'es' : 'en')}
+                  checked={language === 'en'}
+                  onCheckedChange={(checked) => setLanguage(checked ? 'en' : 'es')}
                   aria-label={`Switch to ${language === 'es' ? 'English' : 'Spanish'}`}
                 />
-                <Label htmlFor="language-switch" className="text-xs">ES</Label>
+                <Label htmlFor="language-switch" className="text-xs">EN</Label>
               </div>
 
               <div className="flex items-center space-x-2">
