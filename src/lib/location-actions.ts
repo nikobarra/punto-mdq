@@ -1,47 +1,40 @@
+"use server";
 
-'use server';
+import { promises as fs } from "fs";
+import path from "path";
+import { City, Country, State } from "../types";
 
-import type { Country, State, City } from './types';
-import { db } from '@/lib/firebase';
-import { collection, getDocs, query, where, orderBy } from 'firebase/firestore';
-
-
-type ApiResponse<T> = {
-    success: boolean;
-    data?: T;
-    error?: string;
+export async function getCountries(): Promise<{ success: boolean; data?: Country[]; error?: string }> {
+  try {
+    const filePath = path.join(process.cwd(), "src", "lib", "seed-data", "countries.json");
+    const fileContents = await fs.readFile(filePath, "utf8");
+    const countries: Country[] = JSON.parse(fileContents);
+    return { success: true, data: countries };
+  } catch (error) {
+    return { success: false, error: "Failed to load countries." };
+  }
 }
 
-// Reusable fetch function from Firestore
-async function firestoreFetch<T>(collectionName: string, field?: string, value?: string): Promise<ApiResponse<T[]>> {
-    try {
-        let q;
-        if (field && value) {
-            q = query(collection(db, collectionName), where(field, "==", value), orderBy("name", "asc"));
-        } else {
-            q = query(collection(db, collectionName), orderBy("name", "asc"));
-        }
-        
-        const querySnapshot = await getDocs(q);
-        const data = querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as T));
-        
-        return { success: true, data };
-
-    } catch (error) {
-        console.error(`Firestore fetch error for ${collectionName}:`, error);
-        return { success: false, error: error instanceof Error ? error.message : 'An unknown Firestore error occurred.' };
-    }
+export async function getStates(countryId: string): Promise<{ success: boolean; data?: State[]; error?: string }> {
+  try {
+    const filePath = path.join(process.cwd(), "src", "lib", "seed-data", "states.json");
+    const fileContents = await fs.readFile(filePath, "utf8");
+    const states: State[] = JSON.parse(fileContents);
+    const filteredStates = states.filter(state => String(state.country_id) === countryId);
+    return { success: true, data: filteredStates };
+  } catch (error) {
+    return { success: false, error: "Failed to load states." };
+  }
 }
 
-
-export async function getCountries(): Promise<ApiResponse<Country[]>> {
-    return firestoreFetch<Country>('countries');
-}
-
-export async function getStates(countryId: string): Promise<ApiResponse<State[]>> {
-    return firestoreFetch<State>('states', 'countryId', countryId);
-}
-
-export async function getCities(stateId: string): Promise<ApiResponse<City[]>> {
-    return firestoreFetch<City>('cities', 'stateId', stateId);
+export async function getCities(stateId: string): Promise<{ success: boolean; data?: City[]; error?: string }> {
+  try {
+    const filePath = path.join(process.cwd(), "src", "lib", "seed-data", "cities.json");
+    const fileContents = await fs.readFile(filePath, "utf8");
+    const cities: City[] = JSON.parse(fileContents);
+    const filteredCities = cities.filter(city => String(city.state_id) === stateId);
+    return { success: true, data: filteredCities };
+  } catch (error) {
+    return { success: false, error: "Failed to load cities." };
+  }
 }
