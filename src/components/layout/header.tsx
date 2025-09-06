@@ -1,3 +1,4 @@
+
 'use client';
 
 import Link from 'next/link';
@@ -11,11 +12,19 @@ import { useTheme } from 'next-themes';
 import { Switch } from '../ui/switch';
 import { Label } from '../ui/label';
 import { Moon, Sun } from 'lucide-react';
+import { useEffect, useState } from 'react';
 
 export function Header() {
   const { isAuthenticated, user, isLoading } = useAuth();
   const { t, setLanguage, language } = useI18n();
   const { theme, setTheme } = useTheme();
+  const [mounted, setMounted] = useState(false);
+
+  // useEffect only runs on the client, so now we can safely show the UI
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
 
   return (
     <header className="sticky top-0 z-50 w-full border-b bg-card/80 backdrop-blur-md">
@@ -43,25 +52,32 @@ export function Header() {
           )}
         </nav>
         <div className="flex flex-1 items-center justify-end space-x-4">
-           <div className="flex items-center space-x-2">
-            <Label htmlFor="language-switch" className="text-xs">EN</Label>
-            <Switch
-              id="language-switch"
-              checked={language === 'es'}
-              onCheckedChange={(checked) => setLanguage(checked ? 'es' : 'en')}
-            />
-            <Label htmlFor="language-switch" className="text-xs">ES</Label>
-          </div>
+           {mounted && (
+            <>
+              <div className="flex items-center space-x-2">
+                <Label htmlFor="language-switch" className="text-xs">EN</Label>
+                <Switch
+                  id="language-switch"
+                  checked={language === 'es'}
+                  onCheckedChange={(checked) => setLanguage(checked ? 'es' : 'en')}
+                  aria-label={`Switch to ${language === 'es' ? 'English' : 'Spanish'}`}
+                />
+                <Label htmlFor="language-switch" className="text-xs">ES</Label>
+              </div>
 
-          <div className="flex items-center space-x-2">
-            <Sun className="h-4 w-4" />
-            <Switch
-              id="theme-switch"
-              checked={theme === 'dark'}
-              onCheckedChange={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
-            />
-            <Moon className="h-4 w-4" />
-          </div>
+              <div className="flex items-center space-x-2">
+                <Sun className="h-4 w-4" />
+                <Switch
+                  id="theme-switch"
+                  checked={theme === 'dark'}
+                  onCheckedChange={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
+                  aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
+                />
+                <Moon className="h-4 w-4" />
+              </div>
+            </>
+           )}
+
 
           {isLoading ? (
             <Skeleton className="h-8 w-20" />
