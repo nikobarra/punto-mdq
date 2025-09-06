@@ -73,7 +73,7 @@ export default function ExperienceDetailPage() {
               latitude: ubicacion.latitude,
               longitude: ubicacion.longitude,
             },
-            schedule: data.schedule || []
+            schedule: Array.isArray(data.schedule) ? data.schedule : []
           } as Experience);
         } else {
           console.log('No such document!');
