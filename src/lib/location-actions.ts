@@ -28,8 +28,13 @@ async function apiFetch<T>(endpoint: string): Promise<ApiResponse<T>> {
              return { success: false, error: `Failed to fetch data from ${endpoint}. Status: ${response.status}` };
         }
         
-        const data = await response.json();
-        return { success: true, data: data as T };
+        try {
+            const data = await response.json();
+            return { success: true, data: data as T };
+        } catch (jsonError) {
+             console.error(`JSON Parsing Error for ${endpoint}:`, jsonError);
+             return { success: false, error: 'Failed to parse server response.' };
+        }
 
     } catch (error) {
         console.error(`Network or parsing error for ${endpoint}:`, error);
