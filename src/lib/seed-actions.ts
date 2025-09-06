@@ -20,10 +20,6 @@ if (!getApps().length) {
 }
 
 
-const auth = getAuth(app);
-const db = getFirestore(app);
-
-
 export async function seedDatabase() {
    if (!app) {
     return {
@@ -31,6 +27,10 @@ export async function seedDatabase() {
         'Firebase Admin SDK not initialized. Please ensure your service account environment variables (FIREBASE_PROJECT_ID, FIREBASE_CLIENT_EMAIL, FIREBASE_PRIVATE_KEY_B64) are set correctly.',
     };
   }
+
+  const auth = getAuth(app);
+  const db = getFirestore(app);
+  
   try {
     // Clear existing users
     const listUsersResult = await auth.listUsers(1000);
@@ -95,7 +95,7 @@ export async function seedDatabase() {
             email: profileData.email,
             password: 'password', // generic password
             displayName: profileData.name,
-            photoURL: profileData.photoURL
+            photoURL: providerData.photoURL
         });
         await db.collection('users').doc(uid).set(profileData);
     }
