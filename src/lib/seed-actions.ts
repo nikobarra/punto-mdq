@@ -1,19 +1,20 @@
 'use server';
-import { initializeApp, getApps, App } from 'firebase-admin/app';
+import { initializeApp, getApps, App, cert, deleteApp } from 'firebase-admin/app';
 import { getAuth } from 'firebase-admin/auth';
 import { getFirestore } from 'firebase-admin/firestore';
 import { serviceAccount } from './service-account';
 import { seedExperiences, seedProviders, seedUsers } from './seed-data';
 
 let app: App;
+
 if (!getApps().length) {
-  app = initializeApp({
-    credential: {
-      projectId: serviceAccount.project_id,
-      clientEmail: serviceAccount.client_email,
-      privateKey: serviceAccount.private_key,
-    },
-  });
+  if (serviceAccount.project_id && serviceAccount.client_email && serviceAccount.private_key) {
+    app = initializeApp({
+      credential: cert(serviceAccount),
+    });
+  } else {
+    console.log('Firebase Admin SDK service account credentials not found. Skipping initialization.');
+  }
 } else {
   app = getApps()[0];
 }
@@ -24,8 +25,13 @@ const db = getFirestore(app);
 
 
 export async function seedDatabase() {
+   if (!app) {
+    return {
+      error:
+        'Firebase Admin SDK not initialized. Please ensure your service account environment variables (FIREBASE_PROJECT_ID, FIREBASE_CLIENT_EMAIL, FIREBASE_PRIVATE_KEY_B64) are set correctly.',
+    };
+  }
   try {
-
     // Clear existing users
     const listUsersResult = await auth.listUsers(1000);
     const uidsToDelete = listUsersResult.users.map((u) => u.uid);
