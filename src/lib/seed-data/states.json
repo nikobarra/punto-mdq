@@ -1,0 +1,39 @@
+
+[
+    {
+        "id": 3680,
+        "name": "Buenos Aires",
+        "iso2": "B",
+        "countryId": "11"
+    },
+    {
+        "id": 3681,
+        "name": "Catamarca",
+        "iso2": "K",
+        "countryId": "11"
+    },
+    {
+        "id": 3682,
+        "name": "Chaco",
+        "iso2": "H",
+        "countryId": "11"
+    },
+    {
+        "id": 3683,
+        "name": "Chubut",
+        "iso2": "U",
+        "countryId": "11"
+    },
+    {
+        "id": 3684,
+        "name": "Ciudad Autónoma de Buenos Aires",
+        "iso2": "C",
+        "countryId": "11"
+    },
+    {
+        "id": 1345,
+        "name": "California",
+        "iso2": "CA",
+        "countryId": "233"
+    }
+]

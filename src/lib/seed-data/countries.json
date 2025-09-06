@@ -1,0 +1,23 @@
+
+[
+    {
+        "id": 11,
+        "name": "Argentina",
+        "iso2": "AR"
+    },
+    {
+        "id": 31,
+        "name": "Brazil",
+        "iso2": "BR"
+    },
+    {
+        "id": 233,
+        "name": "United States",
+        "iso2": "US"
+    },
+    {
+        "id": 209,
+        "name": "Spain",
+        "iso2": "ES"
+    }
+]

@@ -1,0 +1,21 @@
+
+[
+    {
+        "id": 1493,
+        "name": "Mar del Plata",
+        "stateId": "3680",
+        "countryId": "11"
+    },
+    {
+        "id": 1495,
+        "name": "Buenos Aires",
+        "stateId": "3684",
+        "countryId": "11"
+    },
+    {
+        "id": 133480,
+        "name": "San Francisco",
+        "stateId": "1345",
+        "countryId": "233"
+    }
+]

@@ -3,36 +3,11 @@
 
 import { db } from '@/lib/firebase';
 import { collection, writeBatch, getDocs, doc } from "firebase/firestore";
+import countries from './seed-data/countries.json';
+import states from './seed-data/states.json';
+import cities from './seed-data/cities.json';
+import type { Country, State, City } from './types';
 
-const BASE_URL = 'https://csc.sidsworld.co.in/api';
-
-async function apiFetch(endpoint: string) {
-    let response;
-    try {
-        response = await fetch(`${BASE_URL}/${endpoint}`, {
-            headers: { 'Accept': 'application/json' },
-        });
-        
-        if (!response.ok) {
-            throw new Error(`Failed to fetch ${endpoint}: ${response.statusText}`);
-        }
-        
-        // Try to parse JSON, but handle cases where the body is not valid JSON (e.g., HTML error page)
-        try {
-            const data = await response.json();
-            if (typeof data === 'object' && !Array.isArray(data) && data.error) {
-                 throw new Error(`API error for ${endpoint}: ${data.error}`);
-            }
-            return data;
-        } catch (jsonError) {
-             throw new Error(`Failed to parse JSON from ${endpoint}. The API might be down or returning an invalid format.`);
-        }
-
-    } catch(error) {
-        console.error(`Error in apiFetch for endpoint ${endpoint}:`, error);
-        throw error; // Re-throw to be caught by the main seedLocations function
-    }
-}
 
 async function clearCollection(collectionName: string, batch: FirebaseFirestore.WriteBatch) {
     const snapshot = await getDocs(collection(db, collectionName));
@@ -51,53 +26,32 @@ export async function seedLocations() {
         await clearCollection('states', batch);
         await clearCollection('cities', batch);
 
-        console.log("Fetching countries...");
-        const countries = await apiFetch('countries');
-        if (!Array.isArray(countries)) {
-            throw new Error("Could not fetch countries, API did not return an array.");
-        }
-
-        let countryCount = 0;
-        let stateCount = 0;
-        let cityCount = 0;
-
-        for (const country of countries) {
+        console.log("Seeding countries from local JSON...");
+        const allCountries: Country[] = countries as Country[];
+        allCountries.forEach(country => {
             const countryRef = doc(db, 'countries', String(country.id));
             batch.set(countryRef, { name: country.name, iso2: country.iso2 });
-            countryCount++;
+        });
 
-            console.log(`Fetching states for ${country.name}...`);
-            const states = await apiFetch(`states/${country.id}`);
-            if (!Array.isArray(states)) {
-                 console.warn(`Could not fetch states for ${country.name}, skipping.`);
-                 continue;
-            }
+        console.log("Seeding states from local JSON...");
+        const allStates: State[] = states as State[];
+         allStates.forEach(state => {
+            const stateRef = doc(db, 'states', String(state.id));
+            batch.set(stateRef, { name: state.name, iso2: state.iso2, countryId: String(state.countryId) });
+        });
 
 
-            for (const state of states) {
-                const stateRef = doc(db, 'states', String(state.id));
-                batch.set(stateRef, { name: state.name, iso2: state.iso2, countryId: String(country.id) });
-                stateCount++;
+        console.log("Seeding cities from local JSON...");
+        const allCities: City[] = cities as City[];
+        allCities.forEach(city => {
+            const cityRef = doc(db, 'cities', String(city.id));
+            batch.set(cityRef, { name: city.name, stateId: String(city.stateId), countryId: String(city.countryId) });
+        });
 
-                console.log(`Fetching cities for ${state.name}...`);
-                const cities = await apiFetch(`cities/${state.id}`);
-                if (!Array.isArray(cities)) {
-                     console.warn(`Could not fetch cities for ${state.name}, skipping.`);
-                     continue;
-                }
-
-                for (const city of cities) {
-                    const cityRef = doc(db, 'cities', String(city.id));
-                    batch.set(cityRef, { name: city.name, stateId: String(state.id), countryId: String(country.id) });
-                    cityCount++;
-                }
-            }
-        }
-        
         console.log("Committing batch...");
         await batch.commit();
 
-        const message = `Successfully seeded ${countryCount} countries, ${stateCount} states, and ${cityCount} cities.`;
+        const message = `Successfully seeded ${allCountries.length} countries, ${allStates.length} states, and ${allCities.length} cities from local files.`;
         console.log(message);
         return { success: true, message };
 
