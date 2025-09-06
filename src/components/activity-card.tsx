@@ -26,7 +26,11 @@ export default function ActivityCard({ activity }: ActivityCardProps) {
   const { t, language } = useI18n();
 
   const getLocalized = (obj: any, key: string) => {
-    return obj[key]?.[language] || obj[key]?.['en'] || 'N/A';
+    const value = obj[key];
+    if (typeof value === 'object' && value !== null && (value.hasOwnProperty('en') || value.hasOwnProperty('es'))) {
+       return value[language] || value['en'] || 'N/A';
+    }
+    return value || 'N/A';
   }
   
   const tempActivity = {
@@ -37,12 +41,11 @@ export default function ActivityCard({ activity }: ActivityCardProps) {
       imageHint: activity.imageHints[0],
       location: `${activity.ubicacion.latitude.toFixed(4)}, ${activity.ubicacion.longitude.toFixed(4)}`,
       price: (activity as any).price || 0,
-      schedule: (activity as any).schedule?.[language] || "Varies",
+      schedule: getLocalized(activity, 'schedule') || "Varies",
       provider: activity.providerName,
       category: activity.categoria[0],
   }
   
-  // A temporary mapping for short description until it's formally added
   const shortDescription = tempActivity.longDescription.substring(0, 100) + '...';
 
 
