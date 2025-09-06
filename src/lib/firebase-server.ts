@@ -8,7 +8,8 @@ import { serviceAccount } from './service-account';
 
 let app: App;
 if (!getApps().length) {
-    if (process.env.FIREBASE_PRIVATE_KEY_B64) {
+    // Check if the required environment variables are present
+    if (process.env.FIREBASE_PRIVATE_KEY_B64 && process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID && process.env.FIREBASE_CLIENT_EMAIL) {
         console.log("Initializing Firebase Admin SDK...");
         const privateKey = Buffer.from(process.env.FIREBASE_PRIVATE_KEY_B64, 'base64').toString('utf8');
 
@@ -16,11 +17,11 @@ if (!getApps().length) {
             credential: cert({
                 projectId: process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID,
                 clientEmail: process.env.FIREBASE_CLIENT_EMAIL,
-                privateKey: privateKey,
+                privateKey: privateKey.replace(/\\n/g, '\n'), // Ensure newlines are correctly interpreted
             })
         });
     } else {
-        console.warn("Firebase Admin SDK credentials not found. Some server-side functionality may be disabled.");
+        console.warn("Firebase Admin SDK credentials not found or incomplete. Some server-side functionality may be disabled.");
     }
 } else {
     app = getApp();
@@ -53,14 +54,18 @@ export const getAuth = async () => {
             throw new Error("Firebase Admin SDK not initialized.");
         }
         const decodedToken = await adminAuth.verifyIdToken(token);
+        // We only pass what's necessary to avoid complex objects.
         const claims = { 
             uid: decodedToken.uid, 
             email: decodedToken.email,
             name: decodedToken.name,
-            customClaims: decodedToken
+            // Pass the entire decoded token as customClaims for flexibility
+            // e.g. checking user's role/type
+            customClaims: decodedToken 
         };
         return { currentUser: claims };
     } catch(e) {
+        // This is expected if the token is invalid or expired
         console.error("Token verification failed:", e);
         return { currentUser: null };
     }
