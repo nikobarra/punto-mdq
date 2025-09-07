@@ -97,6 +97,9 @@ export default function ProfilePage() {
   }, [isLoading, isAuthenticated, router]);
 
   const resetFormWithUserData = useCallback((userData: User, countryList: Country[], stateList: State[], cityList: City[]) => {
+    const selectedCountryId = countryList.find(c => c.name === userData.country)?.id.toString() || '';
+    const selectedProvinceId = stateList.find(s => s.name === userData.province)?.id.toString() || '';
+    const selectedCityId = cityList.find(c => c.name === userData.city)?.id.toString() || '';
     form.reset({
       fullName: userData.fullName || userData.name || '',
       street: userData.street || '',
@@ -108,15 +111,19 @@ export default function ProfilePage() {
       maritalStatus: userData.maritalStatus || '',
       preferences: userData.preferences || '',
       photoURL: userData.photoURL || '',
-      country: countryList.find(c => c.name === userData.country)?.id.toString() || '',
-      province: stateList.find(s => s.name === userData.province)?.id.toString() || '',
-      city: cityList.find(c => c.name === userData.city)?.id.toString() || '',
+      country: selectedCountryId,
+      province: selectedProvinceId,
+      city: selectedCityId,
     });
-  }, [form]);
+  }, []);
 
   useEffect(() => {
     const fetchInitialData = async () => {
       if (!user) return;
+      
+      let userCountry: Country | undefined;
+      let userState: State | undefined;
+      let userCity: City | undefined;
       
       setIsLoadingCountries(true);
       const countriesResult = await getCountries();
@@ -124,6 +131,10 @@ export default function ProfilePage() {
       if (countriesResult.success && countriesResult.data) {
         currentCountries = countriesResult.data;
         setCountries(currentCountries);
+        userCountry = currentCountries.find(c => c.name === user.country);
+        if (userCountry) {
+          form.setValue('country', userCountry.id.toString());
+        }
       } else {
         toast({ variant: 'destructive', title: 'Error', description: countriesResult.error || 'Could not load countries.' });
         setIsLoadingCountries(false);
@@ -131,7 +142,6 @@ export default function ProfilePage() {
       }
       setIsLoadingCountries(false);
 
-      const userCountry = currentCountries.find(c => c.name === user.country);
       if (!userCountry) {
         resetFormWithUserData(user, currentCountries, [], []);
         return;
@@ -143,6 +153,10 @@ export default function ProfilePage() {
       if (statesResult.success && statesResult.data) {
         currentStates = statesResult.data;
         setStates(currentStates);
+        userState = currentStates.find(s => s.name === user.province);
+        if (userState) {
+          form.setValue('province', userState.id.toString());
+        }
       } else {
         toast({ variant: 'destructive', title: 'Error', description: statesResult.error || 'Could not load states.' });
         setIsLoadingStates(false);
@@ -151,7 +165,6 @@ export default function ProfilePage() {
       }
       setIsLoadingStates(false);
 
-      const userState = currentStates.find(s => s.name === user.province);
       if (!userState) {
         resetFormWithUserData(user, currentCountries, currentStates, []);
         return;
@@ -163,6 +176,10 @@ export default function ProfilePage() {
       if (citiesResult.success && citiesResult.data) {
         currentCities = citiesResult.data;
         setCities(currentCities);
+        userCity = currentCities.find(c => c.name === user.city);
+        if (userCity) {
+          form.setValue('city', userCity.id.toString());
+        }
       } else {
         toast({ variant: 'destructive', title: 'Error', description: citiesResult.error || 'Could not load cities.' });
       }
@@ -171,7 +188,7 @@ export default function ProfilePage() {
     };
 
     fetchInitialData();
-  }, [user, toast, resetFormWithUserData]);
+  }, [user, resetFormWithUserData]);
 
   const watchedCountryId = form.watch('country');
   const watchedStateId = form.watch('province');
@@ -186,6 +203,7 @@ export default function ProfilePage() {
         form.setValue('city', '');
         const result = await getStates(watchedCountryId);
         if (result.success && result.data) {
+          console.log("States data received:", result.data);
           setStates(result.data);
         } else {
           toast({ variant: 'destructive', title: 'Error', description: result.error || 'Could not load states.' });
@@ -194,7 +212,7 @@ export default function ProfilePage() {
       }
     };
     fetchStates();
-  }, [watchedCountryId, toast, form]);
+  }, [watchedCountryId]);
 
   useEffect(() => {
     const fetchCities = async () => {
@@ -212,7 +230,7 @@ export default function ProfilePage() {
       }
     };
     fetchCities();
-  }, [watchedStateId, toast, form]);
+  }, [watchedStateId]);
 
   const handleAvatarChange = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
@@ -504,7 +522,7 @@ export default function ProfilePage() {
                   )}
                 />
               </div>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
                 <FormField
                   control={form.control}
                   name="postalCode"

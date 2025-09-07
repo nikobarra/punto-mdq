@@ -20,7 +20,8 @@ export async function getStates(countryId: string): Promise<{ success: boolean; 
     const filePath = path.join(process.cwd(), "src", "lib", "seed-data", "states.json");
     const fileContents = await fs.readFile(filePath, "utf8");
     const states: State[] = JSON.parse(fileContents);
-    const filteredStates = states.filter(state => String(state.country_id) === countryId);
+    const numericCountryId = Number(countryId);
+    const filteredStates = states.filter(state => state.countryId === numericCountryId);
     return { success: true, data: filteredStates };
   } catch (error) {
     return { success: false, error: "Failed to load states." };
@@ -32,7 +33,8 @@ export async function getCities(stateId: string): Promise<{ success: boolean; da
     const filePath = path.join(process.cwd(), "src", "lib", "seed-data", "cities.json");
     const fileContents = await fs.readFile(filePath, "utf8");
     const cities: City[] = JSON.parse(fileContents);
-    const filteredCities = cities.filter(city => String(city.state_id) === stateId);
+    const numericStateId = Number(stateId);
+    const filteredCities = cities.filter(city => city.stateId === numericStateId);
     return { success: true, data: filteredCities };
   } catch (error) {
     return { success: false, error: "Failed to load cities." };

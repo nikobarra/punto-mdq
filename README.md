@@ -11,7 +11,22 @@ This MVP includes:
 
 ## Getting Started
 
-First, run the development server:
+To get started with the project, follow these steps:
+
+### Installation
+
+1.  **Clone the repository:**
+    ```bash
+    git clone https://github.com/your-username/punto-mdq.git
+    cd punto-mdq
+    ```
+2.  **Install dependencies:**
+    ```bash
+    npm install
+    ```
+3.  **Set up Environment Variables:** Create a `.env` file in the root of the project and add the necessary environment variables as described in the [Environment Variables](#environment-variables) section.
+
+### Running the Development Server
 
 ```bash
 npm run dev
@@ -36,7 +51,22 @@ Este MVP incluye:
 
 ## Cómo Empezar
 
-Primero, ejecuta el servidor de desarrollo:
+Para empezar con el proyecto, sigue estos pasos:
+
+### Instalación
+
+1.  **Clona el repositorio:**
+    ```bash
+    git clone https://github.com/your-username/punto-mdq.git
+    cd punto-mdq
+    ```
+2.  **Instala las dependencias:**
+    ```bash
+    npm install
+    ```
+3.  **Configura las Variables de Entorno:** Crea un archivo `.env` en la raíz del proyecto y añade las variables de entorno necesarias como se describe en la sección [Variables de Entorno](#environment-variables).
+
+### Ejecutar el Servidor de Desarrollo
 
 ```bash
 npm run dev
@@ -46,43 +76,9 @@ Abre [http://localhost:9002](http://localhost:9002) con tu navegador para ver el
 
 Puedes empezar a editar la página modificando `src/app/page.tsx`. La página se actualiza automáticamente a medida que editas el archivo.
 
-## Features
+## Seguridad
 
-### For Tourists:
-- **Authentication**: Sign up and log in as a "Tourist".
-- **Homepage**: A welcoming homepage that encourages users to sign up to view activities.
-- **Activity Feed**: Once logged in, users can browse, search, and filter all available experiences.
-- **Experience Details**: A detailed view for each experience, including a description, image carousel, location map, and booking interface.
-- **AI Recommendations**: A personalized recommendation engine that suggests activities based on the user's preferences.
-- **Booking System**: Users can select a date, time slot, and number of people to book an experience.
-- **User Profile**: A dedicated page (`/profile`) where users can update their personal information and upload a profile picture.
-
-### For Providers:
-- **Authentication**: Sign up and log in as a "Provider".
-- **Provider Dashboard**: A central hub (`/provider`) for managing their business on the platform.
-- **Experience Management**:
-  - **List Experiences**: View all their listed activities in a table.
-  - **Add Experiences**: A multi-step form to create a new experience, including details in English and Spanish, images, location, price, and schedule with specific time slots.
-  - **Edit & Delete Experiences**: Full CRUD functionality for their own listings.
-- **Booking Management**:
-  - **View Bookings**: See a list of all bookings for their experiences.
-  - **Manage Bookings**: Approve or cancel pending bookings from tourists.
-
-## Tech Stack
-
-The project is built with the following technologies:
-
-- **Framework**: [Next.js](https://nextjs.org/) (v15.3.3) with App Router
-- **Language**: [TypeScript](https://www.typescriptlang.org/) (v5)
-- **Styling**: [Tailwind CSS](https://tailwindcss.com/) (v3.4.1)
-- **UI Components**: [ShadCN/UI](https://ui.shadcn.com/) (based on Radix UI)
-- **Icons**: [Lucide React](https://lucide.dev/guide/packages/lucide-react) (v0.475.0)
-- **Backend & Database**: [Firebase](https://firebase.google.com/) (v11.9.1) for Authentication and Firestore.
-- **AI / Generative AI**: [Genkit](https://firebase.google.com/docs/genkit) (v1.14.1) for the recommendation engine.
-- **Image Management**: [Cloudinary](https://cloudinary.com/) (v2.5.0) for hosting user avatars and experience images.
-- **Form Management**: [React Hook Form](https://react-hook-form.com/) (v7.54.2)
-- **Form Validation**: [Zod](https://zod.dev/) (v3.24.2)
-- **Internationalization (i18n)**: Custom React Context for EN/ES language support.
+El archivo `src/lib/firebase.ts` actualmente contiene claves API y otra información sensible codificada. Esto representa un riesgo de seguridad y debería ser refactorizado para usar variables de entorno o un método más seguro para manejar las credenciales en un entorno de producción. Este es un problema conocido y será abordado en futuras actualizaciones.
 
 
 ## Environment Variables
@@ -162,4 +158,33 @@ Starts a Next.js production server.
 ### `npm run lint`
 
 Runs ESLint to find and fix problems in your code.
+
+### `npm run typecheck`
+
+Runs the TypeScript compiler to check for type errors.
+
+### `npm run seed`
+
+Seeds the database with initial data.
+
+## Seguridad
+
+El archivo `src/lib/firebase.ts` actualmente contiene claves API y otra información sensible codificada. Esto representa un riesgo de seguridad y debería ser refactorizado para usar variables de entorno o un método más seguro para manejar las credenciales en un entorno de producción. Este es un problema conocido y será abordado en futuras actualizaciones.
+
+## Licencia
+
+Este proyecto está bajo la Licencia MIT - consulta el archivo [LICENSE.md](LICENSE.md) para más detalles.
+
+## Contribución
+
+¡Las contribuciones son bienvenidas! Por favor, sigue estos pasos para contribuir:
+
+1.  Haz un fork del repositorio.
+2.  Crea una nueva rama (`git checkout -b feature/tu-nueva-funcionalidad`).
+3.  Realiza tus cambios.
+4.  Confirma tus cambios (`git commit -m 'Añadir nueva funcionalidad'`).
+5.  Sube tus cambios a la rama (`git push origin feature/tu-nueva-funcionalidad`).
+6.  Abre un Pull Request.
+
+Para cualquier pregunta o soporte, por favor contacta a nicolasbarrapelecano@gmail.com.
 ```
